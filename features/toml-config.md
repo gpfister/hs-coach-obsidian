@@ -1,7 +1,7 @@
 ---
 title: "Feature: TOML Configuration Support, hscli config & make all Target"
 slug: toml-config
-status: reviewed
+status: merged
 date: 2027-01-01
 tags:
   - feature
@@ -16,7 +16,7 @@ tags:
 
 # Feature: TOML Configuration Support, `hscli config` & `make all` (`toml-config`)
 
-- **Status**: **Implemented & Reviewed (Pre-Merge)** (`hs-coach-cli` branch `feature/toml-config`, commit `4155b4f`)
+- **Status**: **Merged** (`hs-coach-cli` [PR #7](https://github.com/gpfister/hs-coach-cli/pull/7), `feature/toml-config` → `main`, merge commit `5609948`, feature commit `4155b4f`; worktree & branch cleaned up)
 - **Target Repository**: `hs-coach-cli`
 - **Approved Specification**: [specification.md](file:///Users/gpfister/.gemini/antigravity/brain/faed738d-a856-482a-84ac-5b05eeba685c/specification.md)
 - **Approved Plan**: [plan.md](file:///Users/gpfister/.gemini/antigravity/brain/d1a2bbde-43e4-41f4-af99-1f68ce529ee6/plan.md)
@@ -120,7 +120,7 @@ All 13 changed files (`+650 / -7`) adhere to [[architecture/decisions/adr-001-cl
 | Whitespace-only TOML values (`"   "`) | Trimmed via `strings.TrimSpace`; treated as unset. |
 | `hscli config` with malformed default config or offline LM Studio | Skips config loading in `PersistentPreRunE` and skips startup checks. |
 
-**Verified Results** (`hs-coach-cli/.worktrees/toml-config`, commit `4155b4f`):
+**Verified Results** (`hs-coach-cli`, commit `4155b4f`, merged in `5609948`):
 - `go test -v -race ./...`: **PASS** across all packages.
 - `golangci-lint run`: **PASS** (`0 issues.`).
 - `make info && make lint && make test && make build`: **PASS** (`all` target listed in `make info`, binary built to `bin/hscli`).
