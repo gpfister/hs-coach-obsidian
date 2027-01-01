@@ -17,8 +17,8 @@ Real-time repository status, branch tracking, active worktrees, and merge histor
 
 | Repository | Local Path | Active Branch | Tracking | HEAD Commit | Working Tree |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`hs-coach-cli`** | [`hs-coach-cli/`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli) | `main` | `origin/main` (synced) | `c503a35` | Clean |
-| **`hs-coach-obsidian`** | [`hs-coach-obsidian/`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-obsidian) | `main` | `origin/main` (synced) | `798f836` | Clean (PR pending for `docs/lmstudio-model-check`) |
+| **`hs-coach-cli`** | [`hs-coach-cli/`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli) | `main` | `origin/main` (synced) | `afcce95` | Clean |
+| **`hs-coach-obsidian`** | [`hs-coach-obsidian/`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-obsidian) | `main` | `origin/main` (synced) | `ecad5ed` | Clean (PR pending for `docs/embedding-model-option`) |
 
 > [!NOTE]
 > Workspace root [`AGENTS.md`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/AGENTS.md) is maintained directly at `/Users/gpfister/Development/Projects/gpfister/hs-ai/AGENTS.md` (non-git root).
@@ -26,6 +26,16 @@ Real-time repository status, branch tracking, active worktrees, and merge histor
 ---
 
 ## Recent Merges & Changelogs
+
+### `hs-coach-cli` — PR #5 (`embedding-model-option`)
+- **PR**: `https://github.com/gpfister/hs-coach-cli/pull/5` (`feature/embedding-model-option` → `main`)
+- **Merge Commit**: `afcce95` (`Merge pull request #5 from gpfister/feature/embedding-model-option`)
+- **Cleanup**: `.worktrees/embedding-model-option` removed & pruned; `feature/embedding-model-option` deleted locally and remotely.
+- **Summary**: Updated `lmstudio.DefaultModel` to `"text-embedding-embeddinggemma-2"`, added thread-safe `SetModel`/`Model` with `normalizeModel` on `lmstudio.Client` (and synchronized reads via `c.Model()` in `Embed` and `CheckModelAvailability`), registered persistent CLI flag `--embedding-model` on `rootCmd` wired in `PersistentPreRun`, and updated `runEmbeddingModelCheck` stderr warnings to report `deps.EmbedClient.Model()` with `--embedding-model` / `--openai-api-url` hints.
+- **Recent Commits (`hs-coach-cli` `main`)**:
+  - `afcce95` Merge pull request #5 from gpfister/feature/embedding-model-option
+  - `b2c5acc` feat(cli): add --embedding-model flag and update default to text-embedding-embeddinggemma-2
+  - `c503a35` Merge pull request #4 from gpfister/feature/lmstudio-model-check
 
 ### `hs-coach-cli` — PR #4 (`lmstudio-model-check`)
 - **PR**: `https://github.com/gpfister/hs-coach-cli/pull/4` (`feature/lmstudio-model-check` → `main`)
@@ -67,3 +77,4 @@ Real-time repository status, branch tracking, active worktrees, and merge histor
 - [[features/hearthstone-session-powerlog-parser|Feature: Dynamic Hearthstone Session Discovery & Real Power.log Parsing]]
 - [[features/local-dual-engine-game-storage|Feature: Local Dual-Engine Game Storage]]
 - [[features/lmstudio-model-check|Feature: LM Studio Default Model Fix, --openai-api-url Flag & Startup Model Check]]
+- [[features/embedding-model-option|Feature: Configurable Embedding Model (`embedding-model-option`)]]

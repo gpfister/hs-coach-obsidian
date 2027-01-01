@@ -1,7 +1,7 @@
 ---
 title: "Feature: Configurable Embedding Model (text-embedding-embeddinggemma-2 & --embedding-model)"
 slug: embedding-model-option
-status: approved-for-merge
+status: merged
 date: 2027-01-01
 tags:
   - feature
@@ -15,8 +15,8 @@ tags:
 
 # Feature: Configurable Embedding Model (`embedding-model-option`)
 
-- **Status**: **Approved for Merge** (`hs-coach-cli` `feature/embedding-model-option` @ `b2c5acc`; QA **PASS**)
-- **Target Repository**: `hs-coach-cli` (worktree `.worktrees/embedding-model-option`, branch `feature/embedding-model-option`, base `main`)
+- **Status**: **Merged** (`hs-coach-cli` [PR #5](https://github.com/gpfister/hs-coach-cli/pull/5), merge commit `afcce95`, feature commit `b2c5acc`; QA **PASS**)
+- **Target Repository**: `hs-coach-cli` (`feature/embedding-model-option` merged into `main` and cleaned up)
 - **Approved Specification**: [specification.md](file:///Users/gpfister/.gemini/antigravity/brain/9e4b1806-02af-4010-b4ad-992a20b7a202/specification.md)
 - **Approved Plan**: [plan.md](file:///Users/gpfister/.gemini/antigravity/brain/9e4b1806-02af-4010-b4ad-992a20b7a202/plan.md)
 - **Review Report**: [review-embedding-model-option.md](file:///Users/gpfister/.gemini/antigravity/brain/9e4b1806-02af-4010-b4ad-992a20b7a202/review-embedding-model-option.md)
@@ -117,7 +117,7 @@ sequenceDiagram
 
 ## 5. Implementation & Verification (`hs-coach-cli`)
 
-- **Branch & Commit**: `feature/embedding-model-option` @ `b2c5acc` (merge base `c503a352f689c0479a8c3fcbce49974eefe9439f` on `main`).
+- **PR & Merge**: [PR #5](https://github.com/gpfister/hs-coach-cli/pull/5) merged `feature/embedding-model-option` (`b2c5acc`) into `main` (`afcce95`).
 - **Modified Files**:
   - [`internal/adapter/lmstudio/client.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/adapter/lmstudio/client.go) (`+30/-7` lines)
   - [`internal/adapter/cli/root.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/adapter/cli/root.go) (`+9/-3` lines)

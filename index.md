@@ -25,7 +25,7 @@ Centralized technical documentation, architecture decision records (ADRs), featu
 - [[features/hearthstone-session-powerlog-parser|Dynamic Hearthstone Session Discovery & Real Power.log Parsing (`hearthstone-session-powerlog-parser`)]] — Merged (`hs-coach-cli` PR #2, commit `9fd4f9e`).
 - [[features/local-dual-engine-game-storage|Local Dual-Engine Game Storage (`local-dual-engine-game-storage`)]] — Merged (`hs-coach-cli` PR #3, commit `1e8f491`).
 - [[features/lmstudio-model-check|LM Studio Default Model Fix, --openai-api-url Flag & Startup Model Check (`lmstudio-model-check`)]] — Merged (`hs-coach-cli` PR #4, commit `c503a35`).
-- [[features/embedding-model-option|Configurable Embedding Model (`embedding-model-option`)]] — Planned (`hs-coach-cli` `feature/embedding-model-option`).
+- [[features/embedding-model-option|Configurable Embedding Model (`embedding-model-option`)]] — Merged (`hs-coach-cli` PR #5, commit `afcce95`).
 
 ## Architecture & Decision Records
 - [[architecture/overview|System & Clean Architecture Overview]] — Layer boundaries, dependency rules, and runtime flows.
