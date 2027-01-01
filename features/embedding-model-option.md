@@ -1,7 +1,7 @@
 ---
 title: "Feature: Configurable Embedding Model (text-embedding-embeddinggemma-2 & --embedding-model)"
 slug: embedding-model-option
-status: planned
+status: approved-for-merge
 date: 2027-01-01
 tags:
   - feature
@@ -15,10 +15,11 @@ tags:
 
 # Feature: Configurable Embedding Model (`embedding-model-option`)
 
-- **Status**: **Planned** (Specification & Plan Approved; pending implementation in `hs-coach-cli` `feature/embedding-model-option`)
+- **Status**: **Approved for Merge** (`hs-coach-cli` `feature/embedding-model-option` @ `b2c5acc`; QA **PASS**)
 - **Target Repository**: `hs-coach-cli` (worktree `.worktrees/embedding-model-option`, branch `feature/embedding-model-option`, base `main`)
 - **Approved Specification**: [specification.md](file:///Users/gpfister/.gemini/antigravity/brain/9e4b1806-02af-4010-b4ad-992a20b7a202/specification.md)
 - **Approved Plan**: [plan.md](file:///Users/gpfister/.gemini/antigravity/brain/9e4b1806-02af-4010-b4ad-992a20b7a202/plan.md)
+- **Review Report**: [review-embedding-model-option.md](file:///Users/gpfister/.gemini/antigravity/brain/9e4b1806-02af-4010-b4ad-992a20b7a202/review-embedding-model-option.md)
 - **Related ADR**: [[architecture/decisions/adr-013-configurable-embedding-model-option|ADR-013: Configurable Embedding Model & text-embedding-embeddinggemma-2 Default]]
 - **Design Resources**: `N/A — Non-UI task`
 - **Local Deployment**: Not Required (pure Go CLI binary built via `make build`)
@@ -114,13 +115,20 @@ sequenceDiagram
 
 ---
 
-## 5. Implementation Plan (`hs-coach-cli`)
+## 5. Implementation & Verification (`hs-coach-cli`)
 
-- **Worktree**: `/Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/.worktrees/embedding-model-option` (`feature/embedding-model-option`)
-- **Step 1 (`FR-1`, `FR-2`)**: Update `DefaultModel`, add `normalizeModel`, update `NewClient`, add thread-safe `SetModel`/`Model`, and use `c.Model()` in `Embed` and `CheckModelAvailability` in [`internal/adapter/lmstudio/client.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/adapter/lmstudio/client.go).
-- **Step 2 (`FR-3`, `FR-4`)**: Register persistent `--embedding-model` flag, call `deps.EmbedClient.SetModel(embeddingModel)` in `PersistentPreRun`, and update `runEmbeddingModelCheck` warning message in [`internal/adapter/cli/root.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/adapter/cli/root.go).
-- **Step 3 (`FR-5`)**: Verify [`internal/domain/ports.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/domain/ports.go) remains unchanged.
-- **Step 4 (Tests)**: Update and expand [`internal/adapter/lmstudio/client_test.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/adapter/lmstudio/client_test.go) and [`internal/adapter/cli/root_test.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/adapter/cli/root_test.go), then verify with `go test -race ./...`, `golangci-lint run`, and `make build`.
+- **Branch & Commit**: `feature/embedding-model-option` @ `b2c5acc` (merge base `c503a352f689c0479a8c3fcbce49974eefe9439f` on `main`).
+- **Modified Files**:
+  - [`internal/adapter/lmstudio/client.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/adapter/lmstudio/client.go) (`+30/-7` lines)
+  - [`internal/adapter/cli/root.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/adapter/cli/root.go) (`+9/-3` lines)
+  - [`internal/adapter/lmstudio/client_test.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/adapter/lmstudio/client_test.go) (`+98/-5` lines)
+  - [`internal/adapter/cli/root_test.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/adapter/cli/root_test.go) (`+131/-0` lines)
+  - [`internal/domain/ports.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/domain/ports.go) — unchanged (`FR-5`)
+- **Verification Results**:
+  - `go test -race ./...`: **PASS**
+  - `go test -count=1 -race ./internal/adapter/lmstudio/... ./internal/adapter/cli/...`: **PASS**
+  - `golangci-lint run`: **PASS** (`0 issues.`)
+  - `make build`: **PASS**
 
 ---
 

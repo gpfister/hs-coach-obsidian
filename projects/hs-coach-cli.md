@@ -13,7 +13,7 @@ tags:
 - **Local Path**: [`hs-coach-cli/`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli)
 - **Go Module**: `github.com/gpfister/hs-coach-cli` (`go 1.27.5`)
 - **Local Storage**: Dual-engine **SQLite** (`modernc.org/sqlite`, `~/.hscli/games.db`) + embedded **LadyBugDB** (`github.com/LadybugDB/go-ladybug v0.17.0`, `~/.hscli/graph.db`)
-- **Vector Embeddings**: Local **LM Studio** (`http://localhost:1234/v1` default, overridable via `--openai-api-url`, `embeddinggemma-2`, 384-dim cosine)
+- **Vector Embeddings**: Local **LM Studio** (`http://localhost:1234/v1` default via `--openai-api-url`, `text-embedding-embeddinggemma-2` default via `--embedding-model`, 384-dim cosine)
 - **License**: **FSL-1.1-MIT** (Copyright © 2027 Greg PFISTER)
 
 ---
@@ -26,14 +26,16 @@ tags:
 
 ## CLI Commands (`Cobra` + `Bubble Tea`)
 
-Global persistent flag: `--openai-api-url` (default `"http://localhost:1234/v1"`).
+Global persistent flags:
+- `--openai-api-url` (default `"http://localhost:1234/v1"`)
+- `--embedding-model` (default `"text-embedding-embeddinggemma-2"`)
 
 | Command | Flags | Behavior |
 | :--- | :--- | :--- |
 | `hscli help` | — | Standard Cobra help output listing commands, flags, and usage (offline-friendly). |
 | `hscli version` | — | Prints semantic version (`-ldflags`), Git commit SHA (`-ldflags`), runtime binary SHA-256 (`os.Executable()`), and `Copyright (c) Greg PFISTER. FSL-1.1-MIT.` (offline-friendly). |
-| `hscli monitor` | `--local-db`, `--verbose` | Verifies LM Studio `/models` availability (`embeddinggemma-2`, 2s non-blocking check) and startup patch compatibility; watches Hearthstone logs & deck state in real time across all formats; persists replays, decks, turns, and OTK classifications to `games.db` and indexes graph/vector nodes into `graph.db` when `--local-db` is set (with deferred backfill); renders live events in non-fullscreen Bubble Tea (`Ctrl+C` / `q` to exit). |
-| `hscli update cards` | — | Verifies LM Studio `/models` availability (`embeddinggemma-2`, 2s non-blocking check); synchronizes card metadata from `api.hearthstonejson.com` into `games.db` and indexes 384-dim card embeddings into `graph.db` (non-fatal warning + deferred backfill if LM Studio is offline); paired with startup freshness and patch compatibility (`CompatibleHearthstonePatch`) checks. |
+| `hscli monitor` | `--local-db`, `--verbose` | Verifies LM Studio `/models` availability for the configured `--embedding-model` (default `text-embedding-embeddinggemma-2`, 2s non-blocking check) and startup patch compatibility; watches Hearthstone logs & deck state in real time across all formats; persists replays, decks, turns, and OTK classifications to `games.db` and indexes graph/vector nodes into `graph.db` when `--local-db` is set (with deferred backfill); renders live events in non-fullscreen Bubble Tea (`Ctrl+C` / `q` to exit). |
+| `hscli update cards` | — | Verifies LM Studio `/models` availability for the configured `--embedding-model` (default `text-embedding-embeddinggemma-2`, 2s non-blocking check); synchronizes card metadata from `api.hearthstonejson.com` into `games.db` and indexes 384-dim card embeddings into `graph.db` (non-fatal warning + deferred backfill if LM Studio is offline); paired with startup freshness and patch compatibility (`CompatibleHearthstonePatch`) checks. |
 | `hscli self-update` | — | Queries GitHub Releases (`github.com/gpfister/hs-coach-cli`), verifies SHA-256 checksum against `checksums.txt`, and safely replaces the binary (including `.old` backup rename on Windows). |
 
 ---
@@ -71,3 +73,4 @@ Global persistent flag: `--openai-api-url` (default `"http://localhost:1234/v1"`
 - [[features/hearthstone-session-powerlog-parser|Feature: Dynamic Hearthstone Session Discovery & Real Power.log Parsing]]
 - [[features/local-dual-engine-game-storage|Feature: Local Dual-Engine Game Storage]]
 - [[features/lmstudio-model-check|Feature: LM Studio Default Model Fix, --openai-api-url Flag & Startup Model Check]]
+- [[features/embedding-model-option|Feature: Configurable Embedding Model (`embedding-model-option`)]]
