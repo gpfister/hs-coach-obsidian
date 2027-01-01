@@ -1,7 +1,7 @@
 ---
 title: "Feature: Local Dual-Engine Game Storage"
 slug: local-dual-engine-game-storage
-status: ready-to-merge
+status: merged
 date: 2027-01-01
 tags:
   - feature
@@ -15,8 +15,8 @@ tags:
 
 # Feature: Local Dual-Engine Game Storage (`local-dual-engine-game-storage`)
 
-- **Status**: **QA Passed — Ready to Merge** (Pre-Merge Documentation Hook)
-- **Target Repository**: `hs-coach-cli` (`feature/local-dual-engine-game-storage` @ `afd9b4a`, worktree `hs-coach-cli/.worktrees/local-dual-engine-game-storage`)
+- **Status**: **Merged** (`hs-coach-cli` PR #3: `https://github.com/gpfister/hs-coach-cli/pull/3`, commit `1e8f491`)
+- **Target Repository**: `hs-coach-cli` (`feature/local-dual-engine-game-storage` → `main`, feature commit `afd9b4a`, merged at `1e8f491`)
 - **Approved Specification**: [specification.md](file:///Users/gpfister/.gemini/antigravity/brain/0a3521bc-0442-4d3a-9e24-a96ccf65b999/specification.md)
 - **Approved Plan**: [plan.md](file:///Users/gpfister/.gemini/antigravity/brain/0a3521bc-0442-4d3a-9e24-a96ccf65b999/plan.md)
 - **QA Review Report**: [review-local-dual-engine-game-storage.md](file:///Users/gpfister/.gemini/antigravity/brain/0a3521bc-0442-4d3a-9e24-a96ccf65b999/review-local-dual-engine-game-storage.md)
@@ -130,7 +130,7 @@ sequenceDiagram
 
 ---
 
-## 4. Implementation Summary (`hs-coach-cli` @ `afd9b4a`, 30 files, `+2782` / `-143`)
+## 4. Implementation Summary (`hs-coach-cli` @ `afd9b4a` / `1e8f491`, 30 files, `+2782` / `-143`)
 
 | Area | Implemented Files | Summary |
 | :--- | :--- | :--- |

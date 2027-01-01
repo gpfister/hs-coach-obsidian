@@ -17,8 +17,8 @@ Real-time repository status, branch tracking, active worktrees, and merge histor
 
 | Repository | Local Path | Active Branch | Tracking | HEAD Commit | Working Tree |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`hs-coach-cli`** | [`hs-coach-cli/`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli) | `main` | `origin/main` (synced) | `9fd4f9e` | Clean |
-| **`hs-coach-obsidian`** | [`hs-coach-obsidian/`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-obsidian) | `main` | `origin/main` (synced) | `6b54d67` | Clean (PR pending for `docs/hearthstone-session-powerlog-parser`) |
+| **`hs-coach-cli`** | [`hs-coach-cli/`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli) | `main` | `origin/main` (synced) | `1e8f491` | Clean |
+| **`hs-coach-obsidian`** | [`hs-coach-obsidian/`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-obsidian) | `main` | `origin/main` (synced) | `6a96fa6` | Clean (PR pending for `docs/local-dual-engine-game-storage`) |
 
 > [!NOTE]
 > Workspace root [`AGENTS.md`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/AGENTS.md) is maintained directly at `/Users/gpfister/Development/Projects/gpfister/hs-ai/AGENTS.md` (non-git root).
@@ -27,24 +27,26 @@ Real-time repository status, branch tracking, active worktrees, and merge histor
 
 ## Recent Merges & Changelogs
 
+### `hs-coach-cli` — PR #3 (`local-dual-engine-game-storage`)
+- **PR**: `https://github.com/gpfister/hs-coach-cli/pull/3` (`feature/local-dual-engine-game-storage` → `main`)
+- **Merge Commit**: `1e8f491` (`Merge pull request #3 from gpfister/feature/local-dual-engine-game-storage`)
+- **Cleanup**: `.worktrees/local-dual-engine-game-storage` removed & pruned; `feature/local-dual-engine-game-storage` deleted locally and remotely.
+- **Summary**: Implemented dual-engine local storage with pure-Go SQLite (`games.db`, `modernc.org/sqlite`, WAL mode) as system of record and embedded LadyBugDB (`graph.db`) for graph/384-dim cosine vector similarity, LM Studio embeddings (`http://localhost:1234/v1`, `mlx-community/embeddinggemma-2-bf16`) with automatic deferred backfill, `~/.hscli` / `%USERPROFILE%\.hscli` paths, `ClassifyOTK`, all-format recording on `hscli monitor --local-db`, and `CompatibleHearthstonePatch = "31.4"` compatibility warning.
+- **Recent Commits (`hs-coach-cli` `main`)**:
+  - `1e8f491` Merge pull request #3 from gpfister/feature/local-dual-engine-game-storage
+  - `afd9b4a` feat: implement local dual-engine game storage (SQLite + LadyBugDB)
+  - `9fd4f9e` Merge pull request #2 from gpfister/bugfix/hearthstone-session-powerlog-parser
+
 ### `hs-coach-cli` — PR #2 (`hearthstone-session-powerlog-parser`)
 - **PR**: `https://github.com/gpfister/hs-coach-cli/pull/2` (`bugfix/hearthstone-session-powerlog-parser` → `main`)
 - **Merge Commit**: `9fd4f9e` (`Merge pull request #2 from gpfister/bugfix/hearthstone-session-powerlog-parser`)
 - **Cleanup**: `.worktrees/hearthstone-session-powerlog-parser` removed & pruned; `bugfix/hearthstone-session-powerlog-parser` deleted locally and remotely.
 - **Summary**: Added dynamic `Hearthstone_*` session directory discovery, live restart switching, `PowerTaskList` deduplication, stateful `GameState.DebugPrintPower()` / `DebugPrintGame()` parsing, and backwards-compatible synthetic log support.
-- **Recent Commits (`hs-coach-cli` `main`)**:
-  - `9fd4f9e` Merge pull request #2 from gpfister/bugfix/hearthstone-session-powerlog-parser
-  - `c2d3fd5` fix(logwatcher): add dynamic Hearthstone_* session discovery and real Power.log parser
-  - `7a5dc55` Merge pull request #1 from gpfister/feature/scaffold-hs-coach-cli
 
 ### `hs-coach-cli` — PR #1 (`scaffold-hs-coach-cli`)
 - **PR**: `https://github.com/gpfister/hs-coach-cli/pull/1` (`feature/scaffold-hs-coach-cli` → `main`)
 - **Merge Commit**: `7a5dc55` (`Merge pull request #1 from gpfister/feature/scaffold-hs-coach-cli`)
 - **Cleanup**: `.worktrees/scaffold-hs-coach-cli` removed & pruned; `feature/scaffold-hs-coach-cli` deleted locally and remotely.
-- **Recent Commits (`hs-coach-cli` `main`)**:
-  - `7a5dc55` Merge pull request #1 from gpfister/feature/scaffold-hs-coach-cli
-  - `7b10604` feat: scaffold hs-coach-cli with Clean Architecture, LadyBugDB, and hscli commands
-  - `bea0808` chore: initialize hs-coach-cli repository
 
 ---
 
@@ -53,3 +55,4 @@ Real-time repository status, branch tracking, active worktrees, and merge histor
 - [[projects/hs-coach-cli|hs-coach-cli (`hscli`)]]
 - [[features/scaffold-hs-coach-cli|Feature: Scaffold HS AI & hs-coach-cli]]
 - [[features/hearthstone-session-powerlog-parser|Feature: Dynamic Hearthstone Session Discovery & Real Power.log Parsing]]
+- [[features/local-dual-engine-game-storage|Feature: Local Dual-Engine Game Storage]]
