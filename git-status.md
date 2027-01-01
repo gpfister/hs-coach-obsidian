@@ -17,8 +17,8 @@ Real-time repository status, branch tracking, active worktrees, and merge histor
 
 | Repository | Local Path | Active Branch | Tracking | HEAD Commit | Working Tree |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`hs-coach-cli`** | [`hs-coach-cli/`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli) | `main` | `origin/main` (synced) | `cc3b83d` | Clean |
-| **`hs-coach-obsidian`** | [`hs-coach-obsidian/`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-obsidian) | `main` | `origin/main` (synced) | `39acd28` | Clean (PR pending for `docs/hscli-reliability-signing`) |
+| **`hs-coach-cli`** | [`hs-coach-cli/`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli) | `main` | `origin/main` (synced) | `5609948` | Clean |
+| **`hs-coach-obsidian`** | [`hs-coach-obsidian/`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-obsidian) | `main` | `origin/main` (synced) | `800e22c` | Clean (PR pending for `docs/toml-config`) |
 
 > [!NOTE]
 > Workspace root [`AGENTS.md`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/AGENTS.md) is maintained directly at `/Users/gpfister/Development/Projects/gpfister/hs-ai/AGENTS.md` (non-git root).
@@ -26,6 +26,16 @@ Real-time repository status, branch tracking, active worktrees, and merge histor
 ---
 
 ## Recent Merges & Changelogs
+
+### `hs-coach-cli` — PR #7 (`toml-config`)
+- **PR**: `https://github.com/gpfister/hs-coach-cli/pull/7` (`feature/toml-config` → `main`)
+- **Merge Commit**: `5609948` (`Merge pull request #7 from gpfister/feature/toml-config`)
+- **Cleanup**: `.worktrees/toml-config` removed & pruned; `feature/toml-config` deleted locally and remotely.
+- **Summary**: Added cross-platform TOML configuration support (`~/.config/hscli/config.toml` on Unix/macOS, `%USERPROFILE%\.config\hscli\config.toml` on Windows) using `github.com/BurntSushi/toml v1.6.0`, `--config` persistent flag, deterministic precedence (`CLI explicit flag > TOML config file > built-in default`), `hscli config` subcommand printing a commented default template to `stdout` without running startup checks, and sequential `make all` target (`lint` → `test` → `build` → `sign`).
+- **Recent Commits (`hs-coach-cli` `main`)**:
+  - `5609948` Merge pull request #7 from gpfister/feature/toml-config
+  - `4155b4f` feat(config): add TOML config support, hscli config subcommand, and make all target
+  - `cc3b83d` Merge pull request #6 from gpfister/feature/hscli-reliability-signing
 
 ### `hs-coach-cli` — PR #6 (`hscli-reliability-signing`)
 - **PR**: `https://github.com/gpfister/hs-coach-cli/pull/6` (`feature/hscli-reliability-signing` → `main`)
@@ -89,3 +99,4 @@ Real-time repository status, branch tracking, active worktrees, and merge histor
 - [[features/lmstudio-model-check|Feature: LM Studio Default Model Fix, --openai-api-url Flag & Startup Model Check]]
 - [[features/embedding-model-option|Feature: Configurable Embedding Model (`embedding-model-option`)]]
 - [[features/hscli-reliability-signing|Feature: Monitor Deduplication, Log Path Flag, Code Signing, Signature Verification & Test Isolation (`hscli-reliability-signing`)]]
+- [[features/toml-config|Feature: TOML Configuration Support, hscli config & make all (`toml-config`)]]
