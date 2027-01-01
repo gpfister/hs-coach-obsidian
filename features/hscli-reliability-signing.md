@@ -1,7 +1,7 @@
 ---
 title: "Feature: hscli Monitor Deduplication, Log Path Flag, Code Signing, Signature Verification & Test Isolation"
 slug: hscli-reliability-signing
-status: planned
+status: approved-for-merge
 date: 2027-01-01
 tags:
   - feature
@@ -16,10 +16,11 @@ tags:
 
 # Feature: `hscli` Reliability, Log Path Flag, Code Signing & Test Isolation (`hscli-reliability-signing`)
 
-- **Status**: **Planned** (Post-Plan Documentation Hook)
-- **Target Repository**: `hs-coach-cli` (branch `feature/hscli-reliability-signing`, worktree `.worktrees/hscli-reliability-signing`)
+- **Status**: **Approved for Merge** (`hs-coach-cli` `feature/hscli-reliability-signing` @ `027b7d9`; QA **PASS**)
+- **Target Repository**: `hs-coach-cli` (worktree `.worktrees/hscli-reliability-signing`, branch `feature/hscli-reliability-signing`, base `main`)
 - **Approved Specification**: [specification.md](file:///Users/gpfister/.gemini/antigravity/brain/2b155e98-b1c6-4b00-acb8-b32a601d3bb1/specification.md)
 - **Approved Plan**: [plan.md](file:///Users/gpfister/.gemini/antigravity/brain/2b155e98-b1c6-4b00-acb8-b32a601d3bb1/plan.md)
+- **Review Report**: [review-hscli-reliability-signing.md](file:///Users/gpfister/.gemini/antigravity/brain/2b155e98-b1c6-4b00-acb8-b32a601d3bb1/review-hscli-reliability-signing.md)
 - **Related ADRs**:
   - [[architecture/decisions/adr-014-seek-to-eof-and-deterministic-game-deduplication|ADR-014: Seek-to-EOF Initial Attach & Deterministic Game Deduplication]]
   - [[architecture/decisions/adr-015-os-native-code-signing-and-signature-verification|ADR-015: OS-Native Code Signing & Self-Update Signature Verification]]
@@ -128,19 +129,26 @@ sequenceDiagram
 
 ---
 
-## 4. Work Breakdown (`hs-coach-cli`)
+## 4. Implementation & Verification (`hs-coach-cli`)
 
-| Step | Layer / Target | Summary of Changes |
-| :--- | :--- | :--- |
-| **Step 0** | Git Worktree | Create `.worktrees/hscli-reliability-signing` on `feature/hscli-reliability-signing` from `main`. |
-| **Step 1** | `internal/domain/` | Add `ErrSignatureInvalid` in `errors.go` and `SignatureVerifier` interface in `ports.go`. |
-| **Step 2** | `internal/usecase/` | Deterministic game ID tracking in `monitor.go`; `SignatureVerifier` enforcement in `self_update.go`; unit tests in `monitor_test.go` & `self_update_test.go`. |
-| **Step 3** | `internal/adapter/logwatcher/` | `initialAttachPending` seek-to-EOF in `watcher.go`; remove `live-<unixnano>-<seq>` in `parser.go`; unit tests in `watcher_test.go`. |
-| **Step 4** | `internal/adapter/storage/sqlite/` | Verify idempotent `SaveGame` / turns / raw replay persistence in `repository.go`; add duplicate-save test in `repository_test.go`. |
-| **Step 5** | `internal/adapter/cli/` | Add `--hearthstone-log-path` and hide/deprecate `--log-dir` in `monitor.go`; verify in `root_test.go` / `monitor_test.go`. |
-| **Step 6** | `internal/adapter/github/` & `cmd/hscli/` | Implement `OSSignatureVerifier` in `signature_verifier.go` + `signature_verifier_test.go`; wire in `cmd/hscli/main.go`. |
-| **Step 7** | `Makefile` & `.gitignore` | Set `.DEFAULT_GOAL := info`, add `generate-keys` & `sign` targets, exclude key/cert artifacts in `.gitignore`. |
-| **Step 8** | `*_test.go` Audit | Audit all tests to ensure zero live calls to `localhost:1234` or external LLM services. |
+- **Branch & Commit**: `feature/hscli-reliability-signing` @ `027b7d9` (merge base `afcce95` on `main`; 17 files changed, 908 insertions, 52 deletions).
+- **Implemented Files**:
+  - [`internal/domain/errors.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/domain/errors.go) — Added `ErrSignatureInvalid` sentinel error.
+  - [`internal/domain/ports.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/domain/ports.go) — Added `SignatureVerifier` interface.
+  - [`internal/usecase/monitor.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/usecase/monitor.go) & [`monitor_test.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/usecase/monitor_test.go) — Deterministic `DeterministicGameID` fallback and duplicate-prevention test.
+  - [`internal/usecase/self_update.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/usecase/self_update.go) & [`self_update_test.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/usecase/self_update_test.go) — Enforced `SignatureVerifier.VerifySignature` before `ReplaceBinary` with valid/invalid stubbed tests.
+  - [`internal/adapter/logwatcher/watcher.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/adapter/logwatcher/watcher.go), [`parser.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/adapter/logwatcher/parser.go) & [`watcher_test.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/adapter/logwatcher/watcher_test.go) — Initial attach seek-to-EOF (`info.Size()`), new session read from `0`, SHA-256 deterministic `nextReplayID(seedLine)`, and unit tests.
+  - [`internal/adapter/storage/sqlite/repository_test.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/adapter/storage/sqlite/repository_test.go) — Added idempotent `SaveGame` duplicate-assertion test.
+  - [`internal/adapter/cli/monitor.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/adapter/cli/monitor.go) & [`monitor_test.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/adapter/cli/monitor_test.go) — Added `--hearthstone-log-path`, hidden/deprecated `--log-dir`, and CLI flag precedence tests.
+  - [`internal/adapter/github/signature_verifier.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/adapter/github/signature_verifier.go) & [`signature_verifier_test.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/adapter/github/signature_verifier_test.go) — Implemented `OSSignatureVerifier` (`darwin` `codesign` / `windows` `Get-AuthenticodeSignature`) with offline mocked runner tests.
+  - [`cmd/hscli/main.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/cmd/hscli/main.go) — Wired `github.NewOSSignatureVerifier(runtime.GOOS)` into `SelfUpdateUseCase`.
+  - [`Makefile`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/Makefile) & [`.gitignore`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/.gitignore) — Set `.DEFAULT_GOAL := info`, added `info`, `generate-keys`, and `sign` targets, and excluded key/cert artifacts.
+- **Verification Results**:
+  - `make` (`info`): **PASS** (lists `info`, `build`, `test`, `lint`, `clean`, `generate-keys`, `sign`)
+  - `make build`: **PASS** (built `bin/hscli`)
+  - `./bin/hscli monitor --help`: **PASS** (shows `--hearthstone-log-path`, hides `--log-dir`)
+  - `go test -count=1 -race ./...`: **PASS** (all packages offline; 0 `localhost:1234` references in `*_test.go`)
+  - `golangci-lint run`: **PASS** (`0 issues.`)
 
 ---
 
@@ -166,4 +174,4 @@ sequenceDiagram
 4. `hscli monitor --help` shows `--hearthstone-log-path` and hides `--log-dir`; `--log-dir` still works for backward compatibility.
 5. `make` runs `info` by default; `Makefile` defines `info`, `generate-keys`, and `sign`; `.gitignore` excludes cert/key artifacts.
 6. `SelfUpdateUseCase.Update` invokes `SignatureVerifier.VerifySignature` after SHA-256 verification and aborts without calling `ReplaceBinary` on failure.
-7. `go test -v -race ./...` passes completely offline, and `golangci-lint run` passes with zero errors.
+7. `go test -count=1 -race ./...` passes completely offline, and `golangci-lint run` passes with zero errors.
