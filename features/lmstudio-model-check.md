@@ -1,7 +1,7 @@
 ---
 title: "Feature: LM Studio Default Model Fix, --openai-api-url Flag & Startup Model Check"
 slug: lmstudio-model-check
-status: planned
+status: implemented
 date: 2027-01-01
 tags:
   - feature
@@ -15,10 +15,11 @@ tags:
 
 # Feature: LM Studio Default Model Fix, `--openai-api-url` Flag & Startup Model Check (`lmstudio-model-check`)
 
-- **Status**: **Planned** (Post-Plan documentation; implementation pending on `hs-coach-cli` `feature/lmstudio-model-check`)
+- **Status**: **Implemented & Reviewed** (Commit `ec7957b4b2ca487eb35e1ca367e708941fd8adf9` on `hs-coach-cli` `feature/lmstudio-model-check`; QA **PASS**)
 - **Target Repository**: `hs-coach-cli` (`feature/lmstudio-model-check` branched from `main`)
 - **Approved Specification**: [specification.md](file:///Users/gpfister/.gemini/antigravity/brain/f762dcd8-91d1-49d2-aaaa-75135eeebce4/specification.md)
 - **Approved Plan**: [plan.md](file:///Users/gpfister/.gemini/antigravity/brain/c5cb8987-4465-436c-a570-d69e394f5f32/plan.md)
+- **Review Report**: [review-lmstudio-model-check.md](file:///Users/gpfister/.gemini/antigravity/brain/28a635f8-6766-4e42-a1b1-02c106e1bbf6/review-lmstudio-model-check.md)
 - **Design Resources**: `N/A — Non-UI task`
 - **Local Deployment**: Not Required
 
@@ -103,55 +104,60 @@ sequenceDiagram
 
 ---
 
-## 5. Implementation Work Breakdown (`hs-coach-cli`)
+## 5. Implemented Changes (`hs-coach-cli`)
 
 - **Worktree**: `/Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/.worktrees/lmstudio-model-check`
-- **Branch**: `feature/lmstudio-model-check`
+- **Branch / Commit**: `feature/lmstudio-model-check` (`ec7957b4b2ca487eb35e1ca367e708941fd8adf9`, merge-base `1e8f49169b278d2cca3245af32149a06c5d7b88d`)
 
 ### Step 1: LM Studio Adapter (`internal/adapter/lmstudio/`)
 - [`internal/adapter/lmstudio/client.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/adapter/lmstudio/client.go):
-  - Update `DefaultModel` to `"embeddinggemma-2"`.
-  - Add `sync.RWMutex` and `SetBaseURL(baseURL string)` / `BaseURL() string`.
-  - Add `CheckModelAvailability(ctx context.Context) error` bounded by `2 * time.Second`, calling `GET <baseURL>/models`, validating HTTP `200 OK`, decoding `{"data": [{"id": "..."}]}`, and checking for `c.model`.
+  - Updated `DefaultModel` to `"embeddinggemma-2"`.
+  - Added `sync.RWMutex`, `normalizeBaseURL`, `SetBaseURL(baseURL string)`, and `BaseURL() string`.
+  - Added `CheckModelAvailability(ctx context.Context) error` bounded by `2 * time.Second`, calling `GET <baseURL>/models`, validating HTTP `200 OK`, decoding `{"data": [{"id": "..."}]}`, and checking for `c.model`.
 - [`internal/adapter/lmstudio/client_test.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/adapter/lmstudio/client_test.go):
-  - Unit tests for `DefaultModel`, `SetBaseURL` normalization/fallback, and `CheckModelAvailability` (present, missing model, non-200, malformed JSON, unreachable, 2s timeout).
+  - Added unit tests for `DefaultModel`, `SetBaseURL` normalization/fallback, and `CheckModelAvailability` (present, missing model, non-200, malformed JSON, unreachable, 2s timeout).
 
 ### Step 2: CLI Flag, Scoped Startup Checks & Wiring (`internal/adapter/cli/`, `cmd/hscli/`)
 - [`internal/adapter/cli/root.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/adapter/cli/root.go):
-  - Add `EmbedClient *lmstudio.Client` to `cli.Dependencies`.
-  - Add persistent `--openai-api-url` flag (default `lmstudio.DefaultBaseURL`) and `PersistentPreRun` calling `deps.EmbedClient.SetBaseURL(openAIAPIURL)`.
-  - Add `runEmbeddingModelCheck(ctx context.Context, errOut io.Writer, deps Dependencies)` emitting non-blocking `stderr` warnings on error.
+  - Added `EmbedClient *lmstudio.Client` to `cli.Dependencies`.
+  - Added persistent `--openai-api-url` flag (default `lmstudio.DefaultBaseURL`) and `PersistentPreRun` calling `deps.EmbedClient.SetBaseURL(openAIAPIURL)`.
+  - Added `runEmbeddingModelCheck(ctx context.Context, errOut io.Writer, deps Dependencies)` emitting non-blocking `stderr` warnings on error.
 - [`internal/adapter/cli/monitor.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/adapter/cli/monitor.go):
-  - Invoke `runEmbeddingModelCheck` at startup alongside `runStartupChecks` before `program.Run()`.
+  - Invoked `runEmbeddingModelCheck` at startup alongside `runStartupChecks` before `program.Run()`.
 - [`internal/adapter/cli/update.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/adapter/cli/update.go):
-  - Invoke `runEmbeddingModelCheck` at startup in `cardsCmd` before `deps.UpdateCardsUC.SyncWithBackfill(cmd.Context())`.
+  - Invoked `runEmbeddingModelCheck` at startup in `cardsCmd` before `deps.UpdateCardsUC.SyncWithBackfill(cmd.Context())`.
 - [`cmd/hscli/main.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/cmd/hscli/main.go):
-  - Wire `EmbedClient: embedClient` into `cli.Dependencies`.
+  - Wired `EmbedClient: embedClient` into `cli.Dependencies`.
 - [`internal/adapter/cli/root_test.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/adapter/cli/root_test.go) *(new)*:
-  - Unit tests for `--openai-api-url` flag help/default, `PersistentPreRun` URL propagation, offline command isolation (`version`, `--help`), and `monitor` / `update cards` startup check behavior.
-
-### Verification Commands
-```bash
-go test -v -race ./...
-go vet ./...
-make build
-make lint
-```
+  - Added unit tests for `--openai-api-url` flag help/default, `PersistentPreRun` URL propagation, offline command isolation (`version`, `--help`), and `monitor` / `update cards` startup check behavior.
 
 ---
 
-## 6. Acceptance Criteria
+## 6. Verification & QA Review Summary
+
+Reviewed in [review-lmstudio-model-check.md](file:///Users/gpfister/.gemini/antigravity/brain/28a635f8-6766-4e42-a1b1-02c106e1bbf6/review-lmstudio-model-check.md) with **Verdict: PASS** (zero unplanned changes, zero lint issues, Clean Architecture and FSL-1.1-MIT headers verified):
+
+| Check | Command | Outcome |
+| :--- | :--- | :--- |
+| Unit Tests (Uncached, Race Detector) | `go test -count=1 -race ./...` | **PASS** — all 9 test packages passed |
+| Static Analysis | `go vet ./...` | **PASS** |
+| Binary Build | `make build` | **PASS** (`bin/hscli` built) |
+| Linter | `make lint` (`golangci-lint run`) | **PASS** — 0 issues |
+
+---
+
+## 7. Acceptance Criteria
 
 1. **AC-1 (`DefaultModel`)**: `lmstudio.DefaultModel == "embeddinggemma-2"` and `Client.Embed` sends `"model": "embeddinggemma-2"` by default.
 2. **AC-2 (`--openai-api-url`)**: `hscli --help` displays `--openai-api-url` with default `"http://localhost:1234/v1"`, and custom URLs route both `/models` and `/embeddings` requests.
 3. **AC-3 (`monitor` Startup Check)**: `hscli monitor` invokes `GET <openai-api-url>/models` (2s timeout) and warns non-blockingly on `stderr` if unreachable or model missing.
 4. **AC-4 (`update cards` Startup Check)**: `hscli update cards` invokes `GET <openai-api-url>/models` (2s timeout) and warns non-blockingly on `stderr` if unreachable or model missing.
 5. **AC-5 (Offline Commands)**: `hscli version`, `hscli self-update`, and `hscli --help` issue zero HTTP requests to `/models`.
-6. **AC-6 (Tests & Build)**: `go test -race ./...`, `go vet ./...`, `make build`, and `make lint` pass in `hs-coach-cli`.
+6. **AC-6 (Tests & Build)**: `go test -count=1 -race ./...`, `go vet ./...`, `make build`, and `make lint` pass in `hs-coach-cli`.
 
 ---
 
-## 7. Related Architecture Decision Records
+## 8. Related Architecture Decision Records
 
 - [[architecture/decisions/adr-009-lm-studio-embeddings-and-deferred-backfill|ADR-009: LM Studio 384-Dim Vector Embeddings & Deferred Backfill]]
 - [[architecture/decisions/adr-012-lmstudio-openai-api-url-and-startup-check|ADR-012: LM Studio Default Model, --openai-api-url Flag & Startup Model Check]]

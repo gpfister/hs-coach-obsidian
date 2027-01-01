@@ -13,7 +13,7 @@ tags:
 - **Local Path**: [`hs-coach-cli/`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli)
 - **Go Module**: `github.com/gpfister/hs-coach-cli` (`go 1.27.5`)
 - **Local Storage**: Dual-engine **SQLite** (`modernc.org/sqlite`, `~/.hscli/games.db`) + embedded **LadyBugDB** (`github.com/LadybugDB/go-ladybug v0.17.0`, `~/.hscli/graph.db`)
-- **Vector Embeddings**: Local **LM Studio** (`http://localhost:1234/v1`, `mlx-community/embeddinggemma-2-bf16`, 384-dim cosine)
+- **Vector Embeddings**: Local **LM Studio** (`http://localhost:1234/v1` default, overridable via `--openai-api-url`, `embeddinggemma-2`, 384-dim cosine)
 - **License**: **FSL-1.1-MIT** (Copyright © 2027 Greg PFISTER)
 
 ---
@@ -26,12 +26,14 @@ tags:
 
 ## CLI Commands (`Cobra` + `Bubble Tea`)
 
+Global persistent flag: `--openai-api-url` (default `"http://localhost:1234/v1"`).
+
 | Command | Flags | Behavior |
 | :--- | :--- | :--- |
-| `hscli help` | — | Standard Cobra help output listing commands, flags, and usage. |
-| `hscli version` | — | Prints semantic version (`-ldflags`), Git commit SHA (`-ldflags`), runtime binary SHA-256 (`os.Executable()`), and `Copyright (c) Greg PFISTER. FSL-1.1-MIT.`. |
-| `hscli monitor` | `--local-db`, `--verbose` | Watches Hearthstone logs & deck state in real time across all formats; persists replays, decks, turns, and OTK classifications to `games.db` and indexes graph/vector nodes into `graph.db` when `--local-db` is set (with deferred backfill); renders live events in non-fullscreen Bubble Tea (`Ctrl+C` / `q` to exit). |
-| `hscli update cards` | — | Synchronizes card metadata from `api.hearthstonejson.com` into `games.db` and indexes 384-dim card embeddings into `graph.db` (non-fatal warning + deferred backfill if LM Studio is offline); paired with startup freshness and patch compatibility (`CompatibleHearthstonePatch`) checks. |
+| `hscli help` | — | Standard Cobra help output listing commands, flags, and usage (offline-friendly). |
+| `hscli version` | — | Prints semantic version (`-ldflags`), Git commit SHA (`-ldflags`), runtime binary SHA-256 (`os.Executable()`), and `Copyright (c) Greg PFISTER. FSL-1.1-MIT.` (offline-friendly). |
+| `hscli monitor` | `--local-db`, `--verbose` | Verifies LM Studio `/models` availability (`embeddinggemma-2`, 2s non-blocking check) and startup patch compatibility; watches Hearthstone logs & deck state in real time across all formats; persists replays, decks, turns, and OTK classifications to `games.db` and indexes graph/vector nodes into `graph.db` when `--local-db` is set (with deferred backfill); renders live events in non-fullscreen Bubble Tea (`Ctrl+C` / `q` to exit). |
+| `hscli update cards` | — | Verifies LM Studio `/models` availability (`embeddinggemma-2`, 2s non-blocking check); synchronizes card metadata from `api.hearthstonejson.com` into `games.db` and indexes 384-dim card embeddings into `graph.db` (non-fatal warning + deferred backfill if LM Studio is offline); paired with startup freshness and patch compatibility (`CompatibleHearthstonePatch`) checks. |
 | `hscli self-update` | — | Queries GitHub Releases (`github.com/gpfister/hs-coach-cli`), verifies SHA-256 checksum against `checksums.txt`, and safely replaces the binary (including `.old` backup rename on Windows). |
 
 ---
@@ -42,7 +44,7 @@ tags:
 - `internal/domain/`: `errors.go`, `game.go`, `ports.go`, `release.go`.
 - `internal/usecase/`: `version.go`, `monitor.go`, `update_cards.go`, `self_update.go`, `otk.go`, `backfill.go` (plus unit tests `*_test.go`).
 - `internal/adapter/`:
-  - `cli/`: `root.go`, `version.go`, `monitor.go`, `update.go`, `self_update.go`, and `tui/` (`monitor_model.go`, `styles.go`).
+  - `cli/`: `root.go`, `root_test.go`, `version.go`, `monitor.go`, `update.go`, `self_update.go`, and `tui/` (`monitor_model.go`, `styles.go`).
   - `storage/sqlite/`: `repository.go`, `repository_test.go`.
   - `storage/ladybug/`: `repository.go`, `driver_cgo.go`, `driver_embedded.go`, `repository_test.go`.
   - `lmstudio/`: `client.go`, `client_test.go`.
@@ -68,3 +70,4 @@ tags:
 - [[features/scaffold-hs-coach-cli|Feature: Scaffold HS AI & hs-coach-cli]]
 - [[features/hearthstone-session-powerlog-parser|Feature: Dynamic Hearthstone Session Discovery & Real Power.log Parsing]]
 - [[features/local-dual-engine-game-storage|Feature: Local Dual-Engine Game Storage]]
+- [[features/lmstudio-model-check|Feature: LM Studio Default Model Fix, --openai-api-url Flag & Startup Model Check]]
