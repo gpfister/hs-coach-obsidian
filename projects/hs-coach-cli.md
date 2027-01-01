@@ -12,14 +12,15 @@ tags:
 - **Repository**: `github.com/gpfister/hs-coach-cli` (public, default branch `main`)
 - **Local Path**: [`hs-coach-cli/`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli)
 - **Go Module**: `github.com/gpfister/hs-coach-cli` (`go 1.27.5`)
-- **Embedded Storage**: `github.com/LadybugDB/go-ladybug v0.17.0`
+- **Local Storage**: Dual-engine **SQLite** (`modernc.org/sqlite`, `~/.hscli/games.db`) + embedded **LadyBugDB** (`github.com/LadybugDB/go-ladybug v0.17.0`, `~/.hscli/graph.db`)
+- **Vector Embeddings**: Local **LM Studio** (`http://localhost:1234/v1`, `mlx-community/embeddinggemma-2-bf16`, 384-dim cosine)
 - **License**: **FSL-1.1-MIT** (Copyright © 2027 Greg PFISTER)
 
 ---
 
 ## Overview
 
-`hscli` is a local-first Go CLI application for Hearthstone players and power users on **macOS** and **Windows**. It monitors Hearthstone logs and deck state in real time, filters strictly for the **current Standard** format and **latest Hearthstone pack**, persists structured game replays in an embedded **LadyBugDB** database, synchronizes card metadata from `api.hearthstonejson.com`, and renders live events in a non-fullscreen **Charmbracelet Bubble Tea** terminal UI.
+`hscli` is a local-first Go CLI application for Hearthstone players and power users on **macOS** and **Windows**. It monitors Hearthstone logs and deck state in real time across **all Hearthstone formats** (`STANDARD`, `WILD`, `CASUAL`, `TWIST`, `ARENA`, etc.), persists canonicalized decks, match telemetry, compressed raw replays, and card metadata into a WAL-mode **SQLite** system of record (`games.db`), indexes graph relationships and 384-dimensional cosine embeddings into embedded **LadyBugDB** (`graph.db`) with automatic deferred backfill when LM Studio is offline, synchronizes card metadata from `api.hearthstonejson.com`, and renders live events in a non-fullscreen **Charmbracelet Bubble Tea** terminal UI.
 
 ---
 
@@ -29,24 +30,26 @@ tags:
 | :--- | :--- | :--- |
 | `hscli help` | — | Standard Cobra help output listing commands, flags, and usage. |
 | `hscli version` | — | Prints semantic version (`-ldflags`), Git commit SHA (`-ldflags`), runtime binary SHA-256 (`os.Executable()`), and `Copyright (c) Greg PFISTER. FSL-1.1-MIT.`. |
-| `hscli monitor` | `--local-db`, `--verbose` | Watches Hearthstone logs & deck state in real time; filters Standard format & latest pack; persists replays to embedded LadyBugDB when `--local-db` is set; renders live events in non-fullscreen Bubble Tea (`Ctrl+C` / `q` to exit). |
-| `hscli update cards` | — | Synchronizes card metadata from `api.hearthstonejson.com` into local LadyBugDB; paired with automatic startup freshness check. |
+| `hscli monitor` | `--local-db`, `--verbose` | Watches Hearthstone logs & deck state in real time across all formats; persists replays, decks, turns, and OTK classifications to `games.db` and indexes graph/vector nodes into `graph.db` when `--local-db` is set (with deferred backfill); renders live events in non-fullscreen Bubble Tea (`Ctrl+C` / `q` to exit). |
+| `hscli update cards` | — | Synchronizes card metadata from `api.hearthstonejson.com` into `games.db` and indexes 384-dim card embeddings into `graph.db` (non-fatal warning + deferred backfill if LM Studio is offline); paired with startup freshness and patch compatibility (`CompatibleHearthstonePatch`) checks. |
 | `hscli self-update` | — | Queries GitHub Releases (`github.com/gpfister/hs-coach-cli`), verifies SHA-256 checksum against `checksums.txt`, and safely replaces the binary (including `.old` backup rename on Windows). |
 
 ---
 
 ## Verified Package Layout
 
-- `cmd/hscli/main.go`: Composition root wiring infrastructure, adapters, use cases, and Cobra CLI execution.
+- `cmd/hscli/main.go`: Composition root wiring infrastructure, adapters (`sqlite`, `ladybug`, `lmstudio`, `logwatcher`, `hearthstonejson`, `github`, `cli`), use cases, and Cobra CLI execution.
 - `internal/domain/`: `errors.go`, `game.go`, `ports.go`, `release.go`.
-- `internal/usecase/`: `version.go`, `monitor.go`, `update_cards.go`, `self_update.go` (plus unit tests `*_test.go`).
+- `internal/usecase/`: `version.go`, `monitor.go`, `update_cards.go`, `self_update.go`, `otk.go`, `backfill.go` (plus unit tests `*_test.go`).
 - `internal/adapter/`:
   - `cli/`: `root.go`, `version.go`, `monitor.go`, `update.go`, `self_update.go`, and `tui/` (`monitor_model.go`, `styles.go`).
+  - `storage/sqlite/`: `repository.go`, `repository_test.go`.
   - `storage/ladybug/`: `repository.go`, `driver_cgo.go`, `driver_embedded.go`, `repository_test.go`.
+  - `lmstudio/`: `client.go`, `client_test.go`.
   - `hearthstonejson/`: `client.go`, `client_test.go`.
   - `github/`: `release_client.go`, `self_updater.go`, `release_client_test.go`.
   - `logwatcher/`: `parser.go`, `watcher.go`, `watcher_test.go`.
-- `internal/infrastructure/`: `buildinfo/info.go`, `config/paths.go`.
+- `internal/infrastructure/`: `buildinfo/info.go`, `config/paths.go`, `config/paths_test.go`.
 
 ---
 
@@ -64,3 +67,4 @@ tags:
 - [[architecture/overview|System & Clean Architecture Overview]]
 - [[features/scaffold-hs-coach-cli|Feature: Scaffold HS AI & hs-coach-cli]]
 - [[features/hearthstone-session-powerlog-parser|Feature: Dynamic Hearthstone Session Discovery & Real Power.log Parsing]]
+- [[features/local-dual-engine-game-storage|Feature: Local Dual-Engine Game Storage]]

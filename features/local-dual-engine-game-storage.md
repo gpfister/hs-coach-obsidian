@@ -1,7 +1,7 @@
 ---
 title: "Feature: Local Dual-Engine Game Storage"
 slug: local-dual-engine-game-storage
-status: planned
+status: ready-to-merge
 date: 2027-01-01
 tags:
   - feature
@@ -15,10 +15,11 @@ tags:
 
 # Feature: Local Dual-Engine Game Storage (`local-dual-engine-game-storage`)
 
-- **Status**: **Planned** (Post-Plan Documentation Hook)
-- **Target Repository**: `hs-coach-cli` (`feature/local-dual-engine-game-storage`, worktree `hs-coach-cli/.worktrees/local-dual-engine-game-storage`)
+- **Status**: **QA Passed — Ready to Merge** (Pre-Merge Documentation Hook)
+- **Target Repository**: `hs-coach-cli` (`feature/local-dual-engine-game-storage` @ `afd9b4a`, worktree `hs-coach-cli/.worktrees/local-dual-engine-game-storage`)
 - **Approved Specification**: [specification.md](file:///Users/gpfister/.gemini/antigravity/brain/0a3521bc-0442-4d3a-9e24-a96ccf65b999/specification.md)
 - **Approved Plan**: [plan.md](file:///Users/gpfister/.gemini/antigravity/brain/0a3521bc-0442-4d3a-9e24-a96ccf65b999/plan.md)
+- **QA Review Report**: [review-local-dual-engine-game-storage.md](file:///Users/gpfister/.gemini/antigravity/brain/0a3521bc-0442-4d3a-9e24-a96ccf65b999/review-local-dual-engine-game-storage.md)
 - **Design Resources**: `N/A — Non-UI task (CLI + non-fullscreen Bubble Tea terminal output only)`
 - **Local Deployment**: Not Required (standalone local CLI binary)
 
@@ -31,7 +32,7 @@ Previously, `hs-coach-cli` persisted replays and card metadata solely into an em
 1. **SQLite (`games.db`)**: Durable, transactional system of record for canonicalized decks, matches, compressed raw replays, turn-by-turn telemetry, OTK classifications, and the full Hearthstone card catalog.
 2. **LadyBugDB (`graph.db`)**: Analytical graph and vector similarity engine (`State` and `Card` 384-dimensional cosine embeddings via local LM Studio).
 
-In addition, `hscli monitor --local-db` is expanded to record **all Hearthstone formats**, automatically backfills unindexed games/cards into `graph.db` when LM Studio becomes reachable, and emits a non-fatal compatibility warning when Hearthstone updates beyond the hardcoded compatible patch.
+In addition, `hscli monitor --local-db` is expanded to record **all Hearthstone formats**, automatically backfills unindexed games/cards into `graph.db` when LM Studio becomes reachable, and emits a non-fatal compatibility warning when Hearthstone updates beyond `CompatibleHearthstonePatch` (`"31.4"`).
 
 ---
 
@@ -96,14 +97,14 @@ sequenceDiagram
 ## 3. Functional Requirements Summary
 
 ### FR-1: Data Directory & Dual-Engine Lifecycle
-- **Data Directory**: `~/.hscli` on macOS/Unix (`darwin`) and `%USERPROFILE%\.hscli` on Windows (`windows`), resolved via `internal/infrastructure/config/paths.go`.
+- **Data Directory**: `~/.hscli` on macOS/Unix (`darwin`) and `%USERPROFILE%\.hscli` on Windows (`windows`), resolved via `internal/infrastructure/config/paths.go` (`DataDirForOS`, `DefaultGamesDBPath()`, `DefaultGraphDBPath()`).
 - **SQLite (`<data_dir>/games.db`)**: Pure-Go `modernc.org/sqlite` (no CGO required), initialized with `PRAGMA journal_mode = WAL;` and `PRAGMA foreign_keys = ON;`.
 - **LadyBugDB (`<data_dir>/graph.db`)**: Preserves build-tag isolation (`cgo && ladybug_native` using `github.com/LadybugDB/go-ladybug`, and `!ladybug_native` pure-Go fallback for cross-platform CI/tests).
 - **Primary Key (`game_id`)**: UUIDv4 or deterministic SHA-256 hex digest of `(start_ts, friendly_account_hi_lo, opponent_battletag, first_turn_seed)`.
 - **Strict Write Ordering**: Commit to `games.db` inside a single `sql.Tx` first -> execute graph ETL + vector indexing into `graph.db` -> update `games.graph_indexed_at` in `games.db`.
 
 ### FR-2: SQLite Relational Schema (`games.db`)
-- **Tables**: `decks` (canonical SHA-256 of sorted card list/deckstring), `deck_aliases`, `games`, `raw_replays` (`zstd`, `gzip`, or `none` compression), `game_turns` (including generated `mana_wasted`), and `cards` (with unindexed/sync tracking for deferred `graph.db` vector indexing).
+- **Tables**: `decks` (canonical SHA-256 of sorted card list/deckstring), `deck_aliases`, `games`, `raw_replays` (`zstd`, `gzip`, or `none` compression), `game_turns` (including generated `mana_wasted`), `cards` (with unindexed/sync tracking for deferred `graph.db` vector indexing), and `meta`.
 - **Indexes**: `idx_games_player_deck`, `idx_games_matchup`, `idx_games_otk`.
 - **Natural Opponent Deck Filtering**: Include only cards where `CREATOR` / `CREATOR_DBID` is unset or `0` and `ZONE=DECK`.
 - **OTK Classification (`ClassifyOTK`)**: `DESTROY_HERO`, `INFINITE_DMG`, `SINGLE_SRC_GT_20`, `MULTI_SRC_GT_25`.
@@ -122,28 +123,39 @@ sequenceDiagram
 
 ### FR-5: CLI Monitoring & All-Format Recording
 - Preserves `--local-db` on `hscli monitor` and records **all** Hearthstone formats (`STANDARD`, `WILD`, `CASUAL`, `TWIST`, `ARENA`, etc.) without format filtering.
+- Updates Bubble Tea monitor TUI status badge to `"ALL FORMATS"` and idle prompt to `"Listening for Hearthstone events..."`.
 
 ### FR-6: Hardcoded Patch Compatibility Warning
-- Compares hardcoded `CompatibleHearthstonePatch` (release-notes format) against the detected Hearthstone patch (from logs or HearthstoneJSON) and emits a non-fatal CLI warning on mismatch.
+- Compares hardcoded `CompatibleHearthstonePatch = "31.4"` (`IsPatchCompatible()`) against the detected Hearthstone patch (from logs or HearthstoneJSON) and emits a non-fatal CLI warning on mismatch.
 
 ---
 
-## 4. Implementation Plan Breakdown
+## 4. Implementation Summary (`hs-coach-cli` @ `afd9b4a`, 30 files, `+2782` / `-143`)
 
-| Step | Scope | Key Files |
+| Area | Implemented Files | Summary |
 | :--- | :--- | :--- |
-| **1. Dependencies & Config** | Add `modernc.org/sqlite`; update `DataDirForOS` (`~/.hscli`, `%USERPROFILE%\.hscli`), DB path helpers, `CompatibleHearthstonePatch`. | `go.mod`, `internal/infrastructure/config/paths.go` |
-| **2. Domain Layer** | Expand `Format`, add `Deck`, `DeckAlias`, `GameRecord`, `RawReplay`, `GameTurn`, `OTKType`, `GraphStore`, `EmbeddingClient`, sentinel errors. | `internal/domain/{game,ports,errors}.go` |
-| **3. SQLite Adapter** | Implement WAL-mode `games.db` repository, migrations, single-`sql.Tx` persistence, unindexed game/card queries. | `internal/adapter/storage/sqlite/repository.go` |
-| **4. LadyBugDB Adapter** | Implement `GraphStore` in `driver_cgo.go` (`vector` extension, nodes/edges, 384-dim cosine indexes) and `driver_embedded.go` (`!ladybug_native` fallback). | `internal/adapter/storage/ladybug/{repository,driver_cgo,driver_embedded}.go` |
-| **5. LM Studio Client** | OpenAI-compatible `/v1/embeddings` client with `384`-dim validation and `ErrEmbeddingUnavailable`. | `internal/adapter/lmstudio/client.go` |
-| **6. Log Watcher & Metadata** | Multi-format parsing, deterministic `game_id` inputs, turn telemetry, `CREATOR`/`CREATOR_DBID` filtering, patch detection. | `internal/adapter/logwatcher/{parser,watcher}.go`, `internal/adapter/hearthstonejson/client.go` |
-| **7. Use Cases** | `ClassifyOTK`, canonical deck hashing, deferred `backfill.go`, all-format `MonitorUseCase`, `UpdateCardsUseCase`. | `internal/usecase/{otk,backfill,monitor,update_cards}.go` |
-| **8. CLI & Wiring** | Wire `games.db`, `graph.db`, `lmstudio` client in `cmd/hscli/main.go`; update `--local-db` help and startup patch warning. | `cmd/hscli/main.go`, `internal/adapter/cli/{root,monitor,update}.go` |
+| **Dependencies & Config** | `go.mod`, `go.sum`, `internal/infrastructure/config/{paths,paths_test}.go` | Added `modernc.org/sqlite`; standardized `~/.hscli` (`darwin`) and `%USERPROFILE%\.hscli` (`windows`), `DefaultGamesDBPath()`, `DefaultGraphDBPath()`, `CompatibleHearthstonePatch = "31.4"`, and `IsPatchCompatible()`. |
+| **Domain Layer** | `internal/domain/{game,ports,errors}.go` | Added `FormatTwist`/`FormatArena`, `Deck`, `DeckAlias`, `GameRecord`, `RawReplay`, `GameTurn`, `OTKType`, `GraphGameInput`, `StateNode`, `SimilarAction`, `GraphStore`, `EmbeddingClient`, `GameStore`, and sentinel errors. |
+| **SQLite Adapter** | `internal/adapter/storage/sqlite/{repository,repository_test}.go` | Pure-Go `games.db` with `WAL` + `foreign_keys = ON`, schema (`decks`, `deck_aliases`, `games`, `raw_replays`, `game_turns`, `cards`, `meta`), indexes, single-`sql.Tx` persistence, and unindexed tracking. |
+| **LadyBugDB Adapter** | `internal/adapter/storage/ladybug/{repository,driver_cgo,driver_embedded,repository_test}.go` | Implemented `domain.GraphStore` (`IndexGame`, `FindSimilarActions`, `IndexCards`, `Close`) with `vector` extension, node/rel tables, and `FLOAT[384]` cosine indexes (`ladybug_native`) + pure-Go fallback (`!ladybug_native`). |
+| **LM Studio Client** | `internal/adapter/lmstudio/{client,client_test}.go` | OpenAI-compatible `/v1/embeddings` client (`http://localhost:1234/v1`, `mlx-community/embeddinggemma-2-bf16`, 384-dim validation). |
+| **Log Watcher** | `internal/adapter/logwatcher/{parser,watcher_test}.go` | All-format parsing, deterministic game ID inputs, turn telemetry, natural opponent deck cards, and patch detection. |
+| **Use Cases** | `internal/usecase/{otk,otk_test,backfill,backfill_test,monitor,monitor_test,update_cards,update_cards_test}.go` | `ClassifyOTK`, canonical deck hashing, natural opponent deck filtering, strict SQLite-then-LadyBugDB write ordering, all-format recording, and automatic deferred backfill. |
+| **CLI & Composition Root** | `cmd/hscli/main.go`, `internal/adapter/cli/{root,monitor,update}.go`, `internal/adapter/cli/tui/monitor_model.go` | Dual-engine wiring, `--local-db` all-format support, TUI `"ALL FORMATS"` badge, and startup patch compatibility warning. |
 
 ---
 
-## 5. Related Architecture Decision Records
+## 5. QA Review & Verification Results
+
+- **Specification & Clean Architecture Compliance**: All requirements (`FR-1`–`FR-6`) and `FSL-1.1-MIT` headers across all 30 new/modified `.go` files verified **PASS**. `internal/domain` imports only `[context errors time]`; `internal/usecase` imports only stdlib + `internal/domain`.
+- **`go test -race ./...`**: **PASS** (all test packages passed: `github`, `hearthstonejson`, `lmstudio`, `logwatcher`, `storage/ladybug`, `storage/sqlite`, `config`, `usecase`).
+- **`go vet ./...`**: **PASS** (`exit code 0`).
+- **`make build`**: **PASS** (`bin/hscli` built cleanly).
+- **`make lint` (`golangci-lint run`)**: **PASS** (`0 issues.`).
+
+---
+
+## 6. Related Architecture Decision Records
 
 - [[architecture/decisions/adr-007-dual-engine-sqlite-ladybugdb-storage|ADR-007: Dual-Engine SQLite + LadyBugDB Local Storage]]
 - [[architecture/decisions/adr-008-hscli-data-directory-paths|ADR-008: Standardized ~/.hscli and %USERPROFILE%\.hscli Data Directory]]
