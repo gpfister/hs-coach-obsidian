@@ -1,7 +1,7 @@
 ---
 title: "Feature: hscli Monitor Deduplication, Log Path Flag, Code Signing, Signature Verification & Test Isolation"
 slug: hscli-reliability-signing
-status: approved-for-merge
+status: merged
 date: 2027-01-01
 tags:
   - feature
@@ -16,8 +16,8 @@ tags:
 
 # Feature: `hscli` Reliability, Log Path Flag, Code Signing & Test Isolation (`hscli-reliability-signing`)
 
-- **Status**: **Approved for Merge** (`hs-coach-cli` `feature/hscli-reliability-signing` @ `027b7d9`; QA **PASS**)
-- **Target Repository**: `hs-coach-cli` (worktree `.worktrees/hscli-reliability-signing`, branch `feature/hscli-reliability-signing`, base `main`)
+- **Status**: **Merged** (`hs-coach-cli` [PR #6](https://github.com/gpfister/hs-coach-cli/pull/6), merge commit `cc3b83d`, feature commit `027b7d9`; QA **PASS**)
+- **Target Repository**: `hs-coach-cli` (`feature/hscli-reliability-signing` merged into `main` and cleaned up)
 - **Approved Specification**: [specification.md](file:///Users/gpfister/.gemini/antigravity/brain/2b155e98-b1c6-4b00-acb8-b32a601d3bb1/specification.md)
 - **Approved Plan**: [plan.md](file:///Users/gpfister/.gemini/antigravity/brain/2b155e98-b1c6-4b00-acb8-b32a601d3bb1/plan.md)
 - **Review Report**: [review-hscli-reliability-signing.md](file:///Users/gpfister/.gemini/antigravity/brain/2b155e98-b1c6-4b00-acb8-b32a601d3bb1/review-hscli-reliability-signing.md)

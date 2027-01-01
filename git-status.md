@@ -17,8 +17,8 @@ Real-time repository status, branch tracking, active worktrees, and merge histor
 
 | Repository | Local Path | Active Branch | Tracking | HEAD Commit | Working Tree |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`hs-coach-cli`** | [`hs-coach-cli/`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli) | `main` | `origin/main` (synced) | `afcce95` | Clean |
-| **`hs-coach-obsidian`** | [`hs-coach-obsidian/`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-obsidian) | `main` | `origin/main` (synced) | `ecad5ed` | Clean (PR pending for `docs/embedding-model-option`) |
+| **`hs-coach-cli`** | [`hs-coach-cli/`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli) | `main` | `origin/main` (synced) | `cc3b83d` | Clean |
+| **`hs-coach-obsidian`** | [`hs-coach-obsidian/`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-obsidian) | `main` | `origin/main` (synced) | `39acd28` | Clean (PR pending for `docs/hscli-reliability-signing`) |
 
 > [!NOTE]
 > Workspace root [`AGENTS.md`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/AGENTS.md) is maintained directly at `/Users/gpfister/Development/Projects/gpfister/hs-ai/AGENTS.md` (non-git root).
@@ -26,6 +26,16 @@ Real-time repository status, branch tracking, active worktrees, and merge histor
 ---
 
 ## Recent Merges & Changelogs
+
+### `hs-coach-cli` — PR #6 (`hscli-reliability-signing`)
+- **PR**: `https://github.com/gpfister/hs-coach-cli/pull/6` (`feature/hscli-reliability-signing` → `main`)
+- **Merge Commit**: `cc3b83d` (`Merge pull request #6 from gpfister/feature/hscli-reliability-signing`)
+- **Cleanup**: `.worktrees/hscli-reliability-signing` removed & pruned; `feature/hscli-reliability-signing` deleted locally and remotely.
+- **Summary**: Eliminated past-game replay and duplicate recording on `hscli monitor` via `O(1)` seek-to-EOF initial attach and deterministic game ID derivation with idempotent SQLite persistence; added `--hearthstone-log-path` (keeping `--log-dir` as a hidden, deprecated alias); set `Makefile` `.DEFAULT_GOAL := info`; added `make generate-keys` / `make sign` for macOS (`codesign`) and Windows (Authenticode `.pfx` / `Set-AuthenticodeSignature`); enforced `domain.SignatureVerifier` (`OSSignatureVerifier`) in `SelfUpdateUseCase.Update` before `ReplaceBinary`; and verified strict offline unit test isolation.
+- **Recent Commits (`hs-coach-cli` `main`)**:
+  - `cc3b83d` Merge pull request #6 from gpfister/feature/hscli-reliability-signing
+  - `027b7d9` feat(cli): add monitor deduplication, log path flag, code signing, and signature verification
+  - `afcce95` Merge pull request #5 from gpfister/feature/embedding-model-option
 
 ### `hs-coach-cli` — PR #5 (`embedding-model-option`)
 - **PR**: `https://github.com/gpfister/hs-coach-cli/pull/5` (`feature/embedding-model-option` → `main`)
@@ -78,3 +88,4 @@ Real-time repository status, branch tracking, active worktrees, and merge histor
 - [[features/local-dual-engine-game-storage|Feature: Local Dual-Engine Game Storage]]
 - [[features/lmstudio-model-check|Feature: LM Studio Default Model Fix, --openai-api-url Flag & Startup Model Check]]
 - [[features/embedding-model-option|Feature: Configurable Embedding Model (`embedding-model-option`)]]
+- [[features/hscli-reliability-signing|Feature: Monitor Deduplication, Log Path Flag, Code Signing, Signature Verification & Test Isolation (`hscli-reliability-signing`)]]

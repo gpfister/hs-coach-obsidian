@@ -26,7 +26,7 @@ Centralized technical documentation, architecture decision records (ADRs), featu
 - [[features/local-dual-engine-game-storage|Local Dual-Engine Game Storage (`local-dual-engine-game-storage`)]] — Merged (`hs-coach-cli` PR #3, commit `1e8f491`).
 - [[features/lmstudio-model-check|LM Studio Default Model Fix, --openai-api-url Flag & Startup Model Check (`lmstudio-model-check`)]] — Merged (`hs-coach-cli` PR #4, commit `c503a35`).
 - [[features/embedding-model-option|Configurable Embedding Model (`embedding-model-option`)]] — Merged (`hs-coach-cli` PR #5, commit `afcce95`).
-- [[features/hscli-reliability-signing|Monitor Deduplication, Log Path Flag, Code Signing, Signature Verification & Test Isolation (`hscli-reliability-signing`)]] — Approved for Merge (`hs-coach-cli` `feature/hscli-reliability-signing` @ `027b7d9`).
+- [[features/hscli-reliability-signing|Monitor Deduplication, Log Path Flag, Code Signing, Signature Verification & Test Isolation (`hscli-reliability-signing`)]] — Merged (`hs-coach-cli` PR #6, commit `cc3b83d`).
 
 ## Architecture & Decision Records
 - [[architecture/overview|System & Clean Architecture Overview]] — Layer boundaries, dependency rules, and runtime flows.
