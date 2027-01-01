@@ -48,7 +48,7 @@ flowchart LR
 | **Adapter** | `internal/adapter/storage/ladybug/` | Embedded **LadyBugDB** (`github.com/LadybugDB/go-ladybug v0.17.0`) adapter implementing `ReplayRepository` and `CardRepository`, with `driver_cgo.go` and `driver_embedded.go` build isolation. |
 | **Adapter** | `internal/adapter/hearthstonejson/` | HTTP client for `api.hearthstonejson.com` implementing `CardSyncClient` with explicit timeouts and context cancellation. |
 | **Adapter** | `internal/adapter/github/` | GitHub Releases API client, `checksums.txt` parser, SHA-256 verifier, and OS-safe binary replacement (`ReleaseClient`, `BinaryUpdater`). |
-| **Adapter** | `internal/adapter/logwatcher/` | Hearthstone log watcher & parser for macOS and Windows log paths (`LogWatcher`). |
+| **Adapter** | `internal/adapter/logwatcher/` | Dynamic `Hearthstone_*/Power.log` session discovery, live restart switching, `GameState`-only filtering, and stateful `Power.log` parser (`LogWatcher`). |
 | **Infrastructure** | `internal/infrastructure/` | `-ldflags` build metadata (`buildinfo`) and OS-specific path resolution (`config/paths.go`). |
 | **Entrypoint** | `cmd/hscli/main.go` | Composition root wiring infrastructure, adapters, use cases, and Cobra execution. |
 
@@ -88,3 +88,4 @@ sequenceDiagram
 - [[architecture/decisions/adr-003-embedded-ladybugdb|ADR-003: Embedded LadyBugDB Storage]]
 - [[architecture/decisions/adr-004-non-fullscreen-bubble-tea|ADR-004: Non-Fullscreen Bubble Tea Terminal UI]]
 - [[architecture/decisions/adr-005-sha256-self-update-verification|ADR-005: SHA-256 Self-Update Verification]]
+- [[architecture/decisions/adr-006-hearthstone-session-powerlog-parsing|ADR-006: Dynamic Hearthstone Session Discovery & Stateful Power.log Parsing]]

@@ -45,7 +45,7 @@ tags:
   - `storage/ladybug/`: `repository.go`, `driver_cgo.go`, `driver_embedded.go`, `repository_test.go`.
   - `hearthstonejson/`: `client.go`, `client_test.go`.
   - `github/`: `release_client.go`, `self_updater.go`, `release_client_test.go`.
-  - `logwatcher/`: `watcher.go`, `watcher_test.go`.
+  - `logwatcher/`: `parser.go`, `watcher.go`, `watcher_test.go`.
 - `internal/infrastructure/`: `buildinfo/info.go`, `config/paths.go`.
 
 ---
@@ -63,3 +63,4 @@ tags:
 - [[projects/hs-ai|HS AI Workspace (`hs-ai`)]]
 - [[architecture/overview|System & Clean Architecture Overview]]
 - [[features/scaffold-hs-coach-cli|Feature: Scaffold HS AI & hs-coach-cli]]
+- [[features/hearthstone-session-powerlog-parser|Feature: Dynamic Hearthstone Session Discovery & Real Power.log Parsing]]

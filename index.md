@@ -22,7 +22,7 @@ Centralized technical documentation, architecture decision records (ADRs), featu
 
 ## Features & Specifications
 - [[features/scaffold-hs-coach-cli|Scaffold HS AI & hs-coach-cli (`scaffold-hs-coach-cli`)]] — Approved specification, implementation plan, and acceptance criteria.
-- [[features/hearthstone-session-powerlog-parser|Dynamic Hearthstone Session Discovery & Real Power.log Parsing (`hearthstone-session-powerlog-parser`)]] — Approved specification and implementation plan (planned).
+- [[features/hearthstone-session-powerlog-parser|Dynamic Hearthstone Session Discovery & Real Power.log Parsing (`hearthstone-session-powerlog-parser`)]] — Implemented, QA verified, and ready for merge (`hs-coach-cli` commit `c2d3fd5`).
 
 ## Architecture & Decision Records
 - [[architecture/overview|System & Clean Architecture Overview]] — Layer boundaries, dependency rules, and runtime flows.

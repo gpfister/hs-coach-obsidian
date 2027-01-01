@@ -1,7 +1,7 @@
 ---
 title: "Feature: Dynamic Hearthstone Session Discovery & Real Power.log Parsing"
 slug: hearthstone-session-powerlog-parser
-status: planned
+status: verified
 tags:
   - feature
   - specification
@@ -13,11 +13,12 @@ tags:
 
 # Feature: Dynamic Hearthstone Session Discovery & Real `Power.log` Parsing (`hearthstone-session-powerlog-parser`)
 
-- **Status**: **Planned** (Post-Plan Documentation Hook)
-- **Target Repository**: `hs-coach-cli` (`bugfix/hearthstone-session-powerlog-parser` in `hs-coach-cli/.worktrees/hearthstone-session-powerlog-parser`)
+- **Status**: **QA Verified — Ready for Merge** (Pre-Merge Documentation Hook)
+- **Target Repository**: `hs-coach-cli` (`bugfix/hearthstone-session-powerlog-parser` in `hs-coach-cli/.worktrees/hearthstone-session-powerlog-parser`, commit `c2d3fd5`)
 - **Approved Specification**: [specification.md](file:///Users/gpfister/.gemini/antigravity-cli/brain/12bd537c-ade0-42d4-aef3-9ecc639df88c/specification.md)
 - **Approved Plan**: [plan.md](file:///Users/gpfister/.gemini/antigravity-cli/brain/a08bf57c-1a47-4c0b-85e0-778c57e68652/plan.md)
 - **Root-Cause Investigation**: [issue-assessment.md](file:///Users/gpfister/.gemini/antigravity-cli/brain/6e2d8ec8-952c-41d6-a68c-496ed40fdc5a/issue-assessment.md)
+- **QA Review Report**: [review-hearthstone-session-powerlog-parser.md](file:///Users/gpfister/.gemini/antigravity-cli/brain/0565bf95-373e-45db-95be-85929f1a739e/review-hearthstone-session-powerlog-parser.md)
 
 ---
 
@@ -68,8 +69,8 @@ flowchart TD
    - Preserve synthetic test line parsing when neither marker is present.
 3. **FR-3 — Stateful Per-Game Tracking**:
    - Maintain `parserState` (`activeReplay`, `activeFormat`, `activeGameType`, `activePack`, `activeTurn`, `replaySeq`).
-   - Auto-generate unique `ReplayID` on `CREATE_GAME` unless explicitly present.
-   - Update `activeFormat` and `activeGameType` from `GameState.DebugPrintGame()` (`FT_STANDARD`/`FT_WILD`/`FT_CASUAL`, `GT_CASUAL` -> `domain.FormatCasual`).
+   - Auto-generate unique `ReplayID` (`live-<unix_nano>-<seq>`) on `CREATE_GAME` unless explicitly present.
+   - Update `activeFormat` and `activeGameType` from `GameState.DebugPrintGame()` (`FT_STANDARD`/`FT_WILD`/`FT_CASUAL`, `GT_CASUAL` -> `domain.FormatCasual` when not `FormatWild`).
 4. **FR-4 — Real `Power.log` Event Mapping**:
    - `GameState.DebugPrintPower() - CREATE_GAME` -> `domain.EventGameStart`
    - `GameState.DebugPrintGame()` (`FormatType=` / `GameType=`) -> metadata update only (no standalone event)
@@ -81,29 +82,23 @@ flowchart TD
 
 ---
 
-## 4. Implementation Breakdown (`hs-coach-cli`)
+## 4. Implementation Summary (`hs-coach-cli` @ `c2d3fd5`)
 
-| Step | Target File | Scope |
-| :--- | :--- | :--- |
-| **Step 1** | [`internal/adapter/logwatcher/watcher.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/adapter/logwatcher/watcher.go) | `resolveActiveLogFile`, live session switching, truncation & partial-line EOF handling |
-| **Step 2** | `internal/adapter/logwatcher/` (`watcher.go` / `parser.go`) | `parserState`, `GameState`-only filtering, `DebugPrintGame()` metadata tracking, real `Power.log` event mapping, backwards-compatible `ParseLogLine` |
-| **Step 3** | [`internal/adapter/logwatcher/watcher_test.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/adapter/logwatcher/watcher_test.go) | Unit tests for `AC-1`..`AC-7`, empty `Hearthstone_*` dir, live restart switching, deduplication, format/gameType exclusion, and partial-line EOF |
-
-### Planned Verification Commands
-```bash
-go test -v -race ./...
-golangci-lint run
-make build
-```
-
-- **Local Deployment**: Not Required (CLI application with no local deployment targets).
+| File | Change Summary |
+| :--- | :--- |
+| [`internal/adapter/logwatcher/parser.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/.worktrees/hearthstone-session-powerlog-parser/internal/adapter/logwatcher/parser.go) | Extracted `parserState`, `isRealPowerLogLine`, `DebugPrintGame()` metadata tracking, real `Power.log` event mapping, and backwards-compatible `ParseLogLine` (317 insertions). |
+| [`internal/adapter/logwatcher/watcher.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/.worktrees/hearthstone-session-powerlog-parser/internal/adapter/logwatcher/watcher.go) | Implemented `resolveActiveLogFile`, dynamic `Hearthstone_*` discovery, live session switching, file truncation reset, and partial-line EOF handling (251 lines changed). |
+| [`internal/adapter/logwatcher/watcher_test.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/.worktrees/hearthstone-session-powerlog-parser/internal/adapter/logwatcher/watcher_test.go) | Added 9 unit tests covering synthetic & real `Power.log` scenarios (477 insertions). |
 
 ---
 
-## 5. Edge Cases & Acceptance Criteria
+## 5. QA Review & Verification Results
 
-- **Edge Cases**: Hearthstone restart during monitoring, `PowerTaskList` duplicate lines, empty `Hearthstone_*` directory before `Power.log` creation, partial-line EOF writes, `GT_CASUAL`/`FT_WILD`/`FT_CASUAL` exclusion, and synthetic unit-test compatibility.
-- **Acceptance Criteria (`AC-1`–`AC-7`)**: Verified via unit tests in `internal/adapter/logwatcher/watcher_test.go` and full `go test -v -race ./...` execution.
+- **Specification & Architecture Compliance**: All requirements (`FR-1`–`FR-4`), Clean Architecture boundaries (`internal/adapter/logwatcher` imports only `internal/domain` and stdlib), and `FSL-1.1-MIT` copyright headers verified as **PASS** with zero unplanned changes.
+- **Test Suite (`go test -count=1 -race ./...`)**: **PASS** (all packages green, including 9 tests in `internal/adapter/logwatcher`: `TestParseLogLine`, `TestWatcherSessionDiscovery`, `TestWatcherDirectPowerLogFallback`, `TestWatcherIgnoresEmptyHearthstoneDir`, `TestWatcherLiveRestartSwitching`, `TestWatcherDeduplicatesPowerTaskList`, `TestWatcherRealPowerLogLifecycle`, `TestWatcherFormatAndGameTypeExclusion`, `TestWatcherPartialLineEOF`).
+- **Linter (`golangci-lint run`)**: **PASS** (`0 issues.`).
+- **Build (`make build`)**: **PASS** (`bin/hscli` built cleanly with commit `c2d3fd5`).
+- **Local Deployment**: Not Required (CLI binary with no container or local service deployment targets).
 
 ---
 
