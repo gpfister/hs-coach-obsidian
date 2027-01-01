@@ -28,6 +28,7 @@ Centralized technical documentation, architecture decision records (ADRs), featu
 - [[features/embedding-model-option|Configurable Embedding Model (`embedding-model-option`)]] — Merged (`hs-coach-cli` PR #5, commit `afcce95`).
 - [[features/hscli-reliability-signing|Monitor Deduplication, Log Path Flag, Code Signing, Signature Verification & Test Isolation (`hscli-reliability-signing`)]] — Merged (`hs-coach-cli` PR #6, commit `cc3b83d`).
 - [[features/toml-config|TOML Configuration Support, hscli config & make all (`toml-config`)]] — Merged (`hs-coach-cli` PR #7, commit `5609948`).
+- [[features/fix-lmstudio-embedding-error-and-binary|Fix LM Studio Embedding Model, Surface HTTP Error Bodies & Rebuild bin/hscli (`fix-lmstudio-embedding-error-and-binary`)]] — Verified / Ready to Merge (`hs-coach-cli` `bugfix/fix-lmstudio-embedding-error-and-binary`, commit `d61526d`).
 
 ## Architecture & Decision Records
 - [[architecture/overview|System & Clean Architecture Overview]] — Layer boundaries, dependency rules, and runtime flows.
@@ -47,7 +48,9 @@ Centralized technical documentation, architecture decision records (ADRs), featu
 - [[architecture/decisions/adr-014-seek-to-eof-and-deterministic-game-deduplication|ADR-014: Seek-to-EOF Initial Attach & Deterministic Game Deduplication]]
 - [[architecture/decisions/adr-015-os-native-code-signing-and-signature-verification|ADR-015: OS-Native Code Signing & Self-Update Signature Verification]]
 - [[architecture/decisions/adr-016-toml-configuration-and-precedence|ADR-016: TOML Configuration File, Precedence & hscli config]]
+- [[architecture/decisions/adr-017-lmstudio-default-model-300m-and-error-surfacing|ADR-017: LM Studio text-embedding-embeddinggemma-300m Default & Bounded HTTP Error-Body Surfacing]]
 
 ## Issue Investigations
 - [[investigations/index|Issue Investigations Index]] — Archived root-cause diagnoses and remediation assessments.
 - [[investigations/hscli-monitor-game-start|hscli monitor Did Not Detect Game Start]] — Resolved (`hs-coach-cli` PR #2, commit `9fd4f9e`).
+- [[investigations/graph-indexing-status-400-and-stale-game-id|Deferred Graph Indexing (status 400) & Non-Deterministic live-<unixnano>-<seq> Game ID]] — Approved Assessment (`fix-lmstudio-embedding-error-and-binary`).
