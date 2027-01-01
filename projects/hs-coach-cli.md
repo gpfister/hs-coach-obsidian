@@ -34,9 +34,9 @@ Global persistent flags:
 | :--- | :--- | :--- |
 | `hscli help` | — | Standard Cobra help output listing commands, flags, and usage (offline-friendly). |
 | `hscli version` | — | Prints semantic version (`-ldflags`), Git commit SHA (`-ldflags`), runtime binary SHA-256 (`os.Executable()`), and `Copyright (c) Greg PFISTER. FSL-1.1-MIT.` (offline-friendly). |
-| `hscli monitor` | `--local-db`, `--verbose` | Verifies LM Studio `/models` availability for the configured `--embedding-model` (default `text-embedding-embeddinggemma-2`, 2s non-blocking check) and startup patch compatibility; watches Hearthstone logs & deck state in real time across all formats; persists replays, decks, turns, and OTK classifications to `games.db` and indexes graph/vector nodes into `graph.db` when `--local-db` is set (with deferred backfill); renders live events in non-fullscreen Bubble Tea (`Ctrl+C` / `q` to exit). |
+| `hscli monitor` | `--hearthstone-log-path`, `--local-db`, `--verbose` (`--log-dir` hidden/deprecated alias) | Verifies LM Studio `/models` availability for the configured `--embedding-model` (default `text-embedding-embeddinggemma-2`, 2s non-blocking check) and startup patch compatibility; attaches at EOF (`O(1)`) to pre-existing `Power.log` files and reads new session folders from offset `0` across all formats; persists deduplicated replays, decks, turns, and OTK classifications to `games.db` and indexes graph/vector nodes into `graph.db` when `--local-db` is set (with deferred backfill); renders live events in non-fullscreen Bubble Tea (`Ctrl+C` / `q` to exit). |
 | `hscli update cards` | — | Verifies LM Studio `/models` availability for the configured `--embedding-model` (default `text-embedding-embeddinggemma-2`, 2s non-blocking check); synchronizes card metadata from `api.hearthstonejson.com` into `games.db` and indexes 384-dim card embeddings into `graph.db` (non-fatal warning + deferred backfill if LM Studio is offline); paired with startup freshness and patch compatibility (`CompatibleHearthstonePatch`) checks. |
-| `hscli self-update` | — | Queries GitHub Releases (`github.com/gpfister/hs-coach-cli`), verifies SHA-256 checksum against `checksums.txt`, and safely replaces the binary (including `.old` backup rename on Windows). |
+| `hscli self-update` | — | Queries GitHub Releases (`github.com/gpfister/hs-coach-cli`), verifies SHA-256 checksum against `checksums.txt` and OS-native binary signature (`codesign` on macOS, Authenticode on Windows), and safely replaces the binary (including `.old` backup rename on Windows). |
 
 ---
 
@@ -46,12 +46,12 @@ Global persistent flags:
 - `internal/domain/`: `errors.go`, `game.go`, `ports.go`, `release.go`.
 - `internal/usecase/`: `version.go`, `monitor.go`, `update_cards.go`, `self_update.go`, `otk.go`, `backfill.go` (plus unit tests `*_test.go`).
 - `internal/adapter/`:
-  - `cli/`: `root.go`, `root_test.go`, `version.go`, `monitor.go`, `update.go`, `self_update.go`, and `tui/` (`monitor_model.go`, `styles.go`).
+  - `cli/`: `root.go`, `root_test.go`, `version.go`, `monitor.go`, `monitor_test.go`, `update.go`, `self_update.go`, and `tui/` (`monitor_model.go`, `styles.go`).
   - `storage/sqlite/`: `repository.go`, `repository_test.go`.
   - `storage/ladybug/`: `repository.go`, `driver_cgo.go`, `driver_embedded.go`, `repository_test.go`.
   - `lmstudio/`: `client.go`, `client_test.go`.
   - `hearthstonejson/`: `client.go`, `client_test.go`.
-  - `github/`: `release_client.go`, `self_updater.go`, `release_client_test.go`.
+  - `github/`: `release_client.go`, `self_updater.go`, `signature_verifier.go`, `release_client_test.go`, `signature_verifier_test.go`.
   - `logwatcher/`: `parser.go`, `watcher.go`, `watcher_test.go`.
 - `internal/infrastructure/`: `buildinfo/info.go`, `config/paths.go`, `config/paths_test.go`.
 
@@ -59,7 +59,7 @@ Global persistent flags:
 
 ## Tooling, Linting & CI/CD
 
-- **`Makefile`**: `build`, `test`, `lint`, `clean` (injecting `Version` and `Commit` via `-ldflags`).
+- **`Makefile`**: `info` (`.DEFAULT_GOAL`), `build`, `test`, `lint`, `clean`, `generate-keys`, `sign` (injecting `Version` and `Commit` via `-ldflags`, plus local macOS `codesign` and Windows Authenticode signing).
 - **`.golangci.yml`**: `golangci-lint` v2 (`version: "2"`) with `errcheck`, `govet`, `ineffassign`, `staticcheck`, `unused`, `revive`, and `gocritic`.
 - **`.github/workflows/ci.yml`**: Runs `golangci-lint`, `go test ./...`, and `go build` on `macos-latest` and `windows-latest` on push/PR to `main`.
 - **`.github/workflows/release.yml`**: Triggered on `v*` tags; builds `darwin/arm64`, `darwin/amd64`, and `windows/amd64`; includes macOS code signing & notarization placeholders (`APPLE_CERTIFICATE_BASE64`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_ID`, `APPLE_TEAM_ID`, `APPLE_APP_SPECIFIC_PASSWORD`); generates SHA-256 `checksums.txt` and publishes GitHub Release assets.
@@ -74,3 +74,4 @@ Global persistent flags:
 - [[features/local-dual-engine-game-storage|Feature: Local Dual-Engine Game Storage]]
 - [[features/lmstudio-model-check|Feature: LM Studio Default Model Fix, --openai-api-url Flag & Startup Model Check]]
 - [[features/embedding-model-option|Feature: Configurable Embedding Model (`embedding-model-option`)]]
+- [[features/hscli-reliability-signing|Feature: hscli Reliability, Log Path Flag, Code Signing & Test Isolation (`hscli-reliability-signing`)]]
