@@ -1,7 +1,7 @@
 ---
 title: "Bugfix: Fix LM Studio Embedding Model, Surface HTTP Error Bodies & Rebuild bin/hscli"
 slug: fix-lmstudio-embedding-error-and-binary
-status: planned
+status: verified
 date: 2027-01-01
 tags:
   - feature
@@ -16,10 +16,11 @@ tags:
 
 # Bugfix: Fix LM Studio Embedding Model, Surface HTTP Error Bodies & Rebuild `bin/hscli` (`fix-lmstudio-embedding-error-and-binary`)
 
-- **Status**: **Planned / Approved** (implementation queued in `hs-coach-cli` on `bugfix/fix-lmstudio-embedding-error-and-binary`)
+- **Status**: **Verified / Ready to Merge** (`hs-coach-cli` branch `bugfix/fix-lmstudio-embedding-error-and-binary`, verified commit `d61526d`)
 - **Target Repository**: `hs-coach-cli`
 - **Approved Specification**: [specification.md](file:///Users/gpfister/.gemini/antigravity/brain/db792cab-3a5b-4485-b6fc-7bea495ca9ec/specification.md)
 - **Approved Plan**: [plan.md](file:///Users/gpfister/.gemini/antigravity/brain/db792cab-3a5b-4485-b6fc-7bea495ca9ec/plan.md)
+- **Code Review Artifact**: [review-fix-lmstudio-embedding-error-and-binary.md](file:///Users/gpfister/.gemini/antigravity/brain/db792cab-3a5b-4485-b6fc-7bea495ca9ec/review-fix-lmstudio-embedding-error-and-binary.md)
 - **Related Investigation**: [[investigations/graph-indexing-status-400-and-stale-game-id|Investigation: Deferred Graph Indexing (status 400) & Stale Game ID]]
 - **Related ADR**: [[architecture/decisions/adr-017-lmstudio-default-model-300m-and-error-surfacing|ADR-017: LM Studio text-embedding-embeddinggemma-300m Default & Bounded HTTP Error-Body Surfacing]]
 - **Design Resources**: `N/A — Non-UI task`
@@ -117,7 +118,20 @@ flowchart TD
 
 ## 5. Verifiable Acceptance Criteria
 
-- [ ] `lmstudio.DefaultModel == "text-embedding-embeddinggemma-300m"` and no stale references to `"text-embedding-embeddinggemma-2"` remain in `hs-coach-cli`.
-- [ ] `Embed` and `CheckModelAvailability` surface bounded HTTP error details while preserving `errors.Is(err, domain.ErrEmbeddingUnavailable)`.
-- [ ] `go test -v -race ./...` and `golangci-lint run` pass with zero errors.
-- [ ] `make all` produces a signed `bin/hscli` without `live-%d-%d` and with `./bin/hscli version` matching the build commit.
+- [x] `lmstudio.DefaultModel == "text-embedding-embeddinggemma-300m"` and no stale references to `"text-embedding-embeddinggemma-2"` remain in `hs-coach-cli`.
+- [x] `Embed` and `CheckModelAvailability` surface bounded HTTP error details while preserving `errors.Is(err, domain.ErrEmbeddingUnavailable)`.
+- [x] `go test -v -race ./...` and `golangci-lint run` pass with zero errors.
+- [x] `make all` produces a signed `bin/hscli` without `live-%d-%d` and with `./bin/hscli version` matching the build commit.
+
+---
+
+## 6. Verification & Review Summary
+
+- **Verified Commit**: `d61526d` (`fix(lmstudio): update default embedding model and surface HTTP error details`)
+- **Files Modified**: `internal/adapter/lmstudio/client.go`, `internal/adapter/lmstudio/client_test.go`
+- **Checks Passed**:
+  - `golangci-lint run`: `0 issues.`
+  - `go test -v -race ./...`: All packages passed
+  - `go test -v -count=1 -race ./internal/adapter/lmstudio/...`: All 9 top-level tests (and all subtests) passed
+  - `./bin/hscli version`: `hscli version d61526d` (`commit: d61526d`)
+  - `codesign -v ./bin/hscli`: Valid; `strings ./bin/hscli` contains no `live-%d-%d`

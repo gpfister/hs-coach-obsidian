@@ -14,7 +14,7 @@ tags:
 - **Go Module**: `github.com/gpfister/hs-coach-cli` (`go 1.27.5`)
 - **Configuration**: Cross-platform TOML (`~/.config/hscli/config.toml` on Unix/macOS, `%USERPROFILE%\.config\hscli\config.toml` on Windows) with `--config` override and `CLI flag > config.toml > built-in default` precedence
 - **Local Storage**: Dual-engine **SQLite** (`modernc.org/sqlite`, `~/.hscli/games.db`) + embedded **LadyBugDB** (`github.com/LadybugDB/go-ladybug v0.17.0`, `~/.hscli/graph.db`)
-- **Vector Embeddings**: Local **LM Studio** (`http://localhost:1234/v1` default via `--openai-api-url`, `text-embedding-embeddinggemma-2` default via `--embedding-model`, 384-dim cosine)
+- **Vector Embeddings**: Local **LM Studio** (`http://localhost:1234/v1` default via `--openai-api-url`, `text-embedding-embeddinggemma-300m` default via `--embedding-model`, 384-dim cosine)
 - **License**: **FSL-1.1-MIT** (Copyright © 2027 Greg PFISTER)
 
 ---
@@ -30,15 +30,15 @@ tags:
 Global persistent flags (precedence: `CLI flag > config.toml > built-in default`):
 - `--config` (optional explicit path to `config.toml`; defaults to `~/.config/hscli/config.toml` on Unix/macOS or `%USERPROFILE%\.config\hscli\config.toml` on Windows)
 - `--openai-api-url` (default `"http://localhost:1234/v1"`)
-- `--embedding-model` (default `"text-embedding-embeddinggemma-2"`)
+- `--embedding-model` (default `"text-embedding-embeddinggemma-300m"`)
 
 | Command | Flags | Behavior |
 | :--- | :--- | :--- |
 | `hscli help` | — | Standard Cobra help output listing commands, flags, and usage (offline-friendly). |
 | `hscli version` | — | Prints semantic version (`-ldflags`), Git commit SHA (`-ldflags`), runtime binary SHA-256 (`os.Executable()`), and `Copyright (c) Greg PFISTER. FSL-1.1-MIT.` (offline-friendly). |
 | `hscli config` | — | Prints a commented-out default `config.toml` template (`[hearthstone]`, `[ai]`) to `stdout` without loading `config.toml` or running startup `/models` or DB checks (offline-friendly). |
-| `hscli monitor` | `--hearthstone-log-path`, `--local-db`, `--verbose` (`--log-dir` hidden/deprecated alias) | Verifies LM Studio `/models` availability for the configured `--embedding-model` (default `text-embedding-embeddinggemma-2`, 2s non-blocking check) and startup patch compatibility; attaches at EOF (`O(1)`) to pre-existing `Power.log` files and reads new session folders from offset `0` across all formats; persists deduplicated replays, decks, turns, and OTK classifications to `games.db` and indexes graph/vector nodes into `graph.db` when `--local-db` is set (with deferred backfill); renders live events in non-fullscreen Bubble Tea (`Ctrl+C` / `q` to exit). |
-| `hscli update cards` | — | Verifies LM Studio `/models` availability for the configured `--embedding-model` (default `text-embedding-embeddinggemma-2`, 2s non-blocking check); synchronizes card metadata from `api.hearthstonejson.com` into `games.db` and indexes 384-dim card embeddings into `graph.db` (non-fatal warning + deferred backfill if LM Studio is offline); paired with startup freshness and patch compatibility (`CompatibleHearthstonePatch`) checks. |
+| `hscli monitor` | `--hearthstone-log-path`, `--local-db`, `--verbose` (`--log-dir` hidden/deprecated alias) | Verifies LM Studio `/models` availability for the configured `--embedding-model` (default `text-embedding-embeddinggemma-300m`, 2s non-blocking check) and startup patch compatibility; attaches at EOF (`O(1)`) to pre-existing `Power.log` files and reads new session folders from offset `0` across all formats; persists deduplicated replays, decks, turns, and OTK classifications to `games.db` and indexes graph/vector nodes into `graph.db` when `--local-db` is set (with deferred backfill); renders live events in non-fullscreen Bubble Tea (`Ctrl+C` / `q` to exit). |
+| `hscli update cards` | — | Verifies LM Studio `/models` availability for the configured `--embedding-model` (default `text-embedding-embeddinggemma-300m`, 2s non-blocking check); synchronizes card metadata from `api.hearthstonejson.com` into `games.db` and indexes 384-dim card embeddings into `graph.db` (non-fatal warning + deferred backfill if LM Studio is offline); paired with startup freshness and patch compatibility (`CompatibleHearthstonePatch`) checks. |
 | `hscli self-update` | — | Queries GitHub Releases (`github.com/gpfister/hs-coach-cli`), verifies SHA-256 checksum against `checksums.txt` and OS-native binary signature (`codesign` on macOS, Authenticode on Windows), and safely replaces the binary (including `.old` backup rename on Windows). |
 
 ---
@@ -79,3 +79,4 @@ Global persistent flags (precedence: `CLI flag > config.toml > built-in default`
 - [[features/embedding-model-option|Feature: Configurable Embedding Model (`embedding-model-option`)]]
 - [[features/hscli-reliability-signing|Feature: hscli Reliability, Log Path Flag, Code Signing & Test Isolation (`hscli-reliability-signing`)]]
 - [[features/toml-config|Feature: TOML Configuration Support, hscli config & make all (`toml-config`)]]
+- [[features/fix-lmstudio-embedding-error-and-binary|Bugfix: Fix LM Studio Embedding Model, Surface HTTP Error Bodies & Rebuild bin/hscli (`fix-lmstudio-embedding-error-and-binary`)]]

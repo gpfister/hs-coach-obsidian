@@ -28,7 +28,7 @@ Centralized technical documentation, architecture decision records (ADRs), featu
 - [[features/embedding-model-option|Configurable Embedding Model (`embedding-model-option`)]] — Merged (`hs-coach-cli` PR #5, commit `afcce95`).
 - [[features/hscli-reliability-signing|Monitor Deduplication, Log Path Flag, Code Signing, Signature Verification & Test Isolation (`hscli-reliability-signing`)]] — Merged (`hs-coach-cli` PR #6, commit `cc3b83d`).
 - [[features/toml-config|TOML Configuration Support, hscli config & make all (`toml-config`)]] — Merged (`hs-coach-cli` PR #7, commit `5609948`).
-- [[features/fix-lmstudio-embedding-error-and-binary|Fix LM Studio Embedding Model, Surface HTTP Error Bodies & Rebuild bin/hscli (`fix-lmstudio-embedding-error-and-binary`)]] — Planned (`hs-coach-cli` `bugfix/fix-lmstudio-embedding-error-and-binary`).
+- [[features/fix-lmstudio-embedding-error-and-binary|Fix LM Studio Embedding Model, Surface HTTP Error Bodies & Rebuild bin/hscli (`fix-lmstudio-embedding-error-and-binary`)]] — Verified / Ready to Merge (`hs-coach-cli` `bugfix/fix-lmstudio-embedding-error-and-binary`, commit `d61526d`).
 
 ## Architecture & Decision Records
 - [[architecture/overview|System & Clean Architecture Overview]] — Layer boundaries, dependency rules, and runtime flows.
