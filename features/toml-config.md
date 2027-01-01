@@ -1,7 +1,7 @@
 ---
 title: "Feature: TOML Configuration Support, hscli config & make all Target"
 slug: toml-config
-status: planned
+status: reviewed
 date: 2027-01-01
 tags:
   - feature
@@ -16,10 +16,11 @@ tags:
 
 # Feature: TOML Configuration Support, `hscli config` & `make all` (`toml-config`)
 
-- **Status**: **Planned / In Development** (`hs-coach-cli` branch `feature/toml-config` in `hs-coach-cli/.worktrees/toml-config`)
+- **Status**: **Implemented & Reviewed (Pre-Merge)** (`hs-coach-cli` branch `feature/toml-config`, commit `4155b4f`)
 - **Target Repository**: `hs-coach-cli`
 - **Approved Specification**: [specification.md](file:///Users/gpfister/.gemini/antigravity/brain/faed738d-a856-482a-84ac-5b05eeba685c/specification.md)
 - **Approved Plan**: [plan.md](file:///Users/gpfister/.gemini/antigravity/brain/d1a2bbde-43e4-41f4-af99-1f68ce529ee6/plan.md)
+- **Code & QA Review**: [review-toml-config.md](file:///Users/gpfister/.gemini/antigravity/brain/4504d153-03ff-40e5-9fab-a5ae36739ea5/review-toml-config.md)
 - **Related ADR**: [[architecture/decisions/adr-016-toml-configuration-and-precedence|ADR-016: TOML Configuration File, Precedence & hscli config]]
 - **Design Resources**: `N/A — Non-UI task`
 - **Local Deployment**: Not Required (standalone Go CLI binary built and signed via `Makefile`)
@@ -92,23 +93,23 @@ Strict priority order (highest to lowest):
 
 ---
 
-## 4. Implementation Plan & Component Mapping
+## 4. Verified Implementation Mapping (`4155b4f`)
 
-All changes adhere to [[architecture/decisions/adr-001-clean-architecture|Clean Architecture]] and [[architecture/decisions/adr-002-fsl-1.1-mit-licensing|FSL-1.1-MIT]] headers (`// Copyright (c) Greg PFISTER. FSL-1.1-MIT.`):
+All 13 changed files (`+650 / -7`) adhere to [[architecture/decisions/adr-001-clean-architecture|Clean Architecture]] and [[architecture/decisions/adr-002-fsl-1.1-mit-licensing|FSL-1.1-MIT]] headers (`// Copyright (c) Greg PFISTER. FSL-1.1-MIT.`):
 
-1. **Dependency (`go.mod`, `go.sum`)**: Add `github.com/BurntSushi/toml`.
+1. **Dependency ([`go.mod`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/go.mod), [`go.sum`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/go.sum))**: Added `github.com/BurntSushi/toml v1.6.0`.
 2. **Infrastructure (`internal/infrastructure/config/`)**:
    - [`paths.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/infrastructure/config/paths.go) & [`paths_test.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/infrastructure/config/paths_test.go): `DefaultConfigPath()`, `ConfigPathForOS(goos, getenv)`.
-   - `toml.go` & `toml_test.go`: `FileConfig`, `HearthstoneConfig`, `AIConfig`, `LoadFileConfig(path, explicit)`, `DefaultConfigTemplate(...)`.
+   - [`toml.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/infrastructure/config/toml.go) & [`toml_test.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/infrastructure/config/toml_test.go): `FileConfig`, `HearthstoneConfig`, `AIConfig`, `LoadFileConfig(path, explicit)`, `DefaultConfigTemplate(...)`.
 3. **CLI Adapter (`internal/adapter/cli/`)**:
    - [`root.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/adapter/cli/root.go) & [`root_test.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/adapter/cli/root_test.go): `--config` flag, `PersistentPreRunE`, precedence resolution, `newConfigCmd(deps)` registration.
    - [`monitor.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/adapter/cli/monitor.go) & [`monitor_test.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/adapter/cli/monitor_test.go): `logDir` precedence integration.
-   - `config.go` & `config_test.go`: `hscli config` subcommand.
-4. **Build Automation ([`Makefile`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/Makefile))**: Add `all` target.
+   - [`config.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/adapter/cli/config.go) & [`config_test.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/adapter/cli/config_test.go): `hscli config` subcommand.
+4. **Build Automation ([`Makefile`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/Makefile))**: Added `all` target.
 
 ---
 
-## 5. Edge Cases & Acceptance Criteria
+## 5. Edge Cases & Verification Results
 
 | Edge Case | Mitigation |
 | :--- | :--- |
@@ -119,7 +120,7 @@ All changes adhere to [[architecture/decisions/adr-001-clean-architecture|Clean 
 | Whitespace-only TOML values (`"   "`) | Trimmed via `strings.TrimSpace`; treated as unset. |
 | `hscli config` with malformed default config or offline LM Studio | Skips config loading in `PersistentPreRunE` and skips startup checks. |
 
-**Verification Targets**:
-- `go test -v -race ./...`
-- `golangci-lint run`
-- `make info` and `make lint && make test && make build`
+**Verified Results** (`hs-coach-cli/.worktrees/toml-config`, commit `4155b4f`):
+- `go test -v -race ./...`: **PASS** across all packages.
+- `golangci-lint run`: **PASS** (`0 issues.`).
+- `make info && make lint && make test && make build`: **PASS** (`all` target listed in `make info`, binary built to `bin/hscli`).
