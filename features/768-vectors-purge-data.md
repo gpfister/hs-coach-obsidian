@@ -1,7 +1,7 @@
 ---
 title: "Feature: 768-Dimensional Vector Embeddings & hscli purge-data"
 slug: 768-vectors-purge-data
-status: verified
+status: merged
 date: 2027-01-01
 tags:
   - feature
@@ -15,7 +15,8 @@ tags:
 
 # Feature: 768-Dimensional Vector Embeddings & `hscli purge-data` (`768-vectors-purge-data`)
 
-- **Status**: **Verified / Ready to Merge** (`hs-coach-cli` `feature/768-vectors-purge-data`, commit `36de523`, worktree `hs-coach-cli/.worktrees/768-vectors-purge-data`)
+- **Status**: **Merged** (`hs-coach-cli` PR #9, merge commit `456c3df`, `feature/768-vectors-purge-data` and worktree `.worktrees/768-vectors-purge-data` removed and pruned)
+- **PR**: [PR #9](https://github.com/gpfister/hs-coach-cli/pull/9) (`feature/768-vectors-purge-data` → `main`)
 - **Target Repository**: `hs-coach-cli`
 - **Approved Specification**: [specification.md](file:///Users/gpfister/.gemini/antigravity/brain/1b0e445b-1011-48a9-98b6-963f551d83e7/specification.md)
 - **Approved Plan**: [plan.md](file:///Users/gpfister/.gemini/antigravity/brain/1b0e445b-1011-48a9-98b6-963f551d83e7/plan.md)
@@ -123,7 +124,7 @@ flowchart TD
 
 ## 7. Implementation & Verification Summary
 
-- **Commit**: `36de523` on `feature/768-vectors-purge-data` (`11 files changed, 493 insertions(+), 14 deletions(-)`), matching `plan.md` with zero unplanned changes.
+- **Commit**: `36de523` on `feature/768-vectors-purge-data` (`11 files changed, 493 insertions(+), 14 deletions(-)`), matching `plan.md` with zero unplanned changes; merged to `main` via [PR #9](https://github.com/gpfister/hs-coach-cli/pull/9) (`456c3df`).
 - **Verification**:
   - `make all`: `golangci-lint run` (0 issues), `go test -v -race ./...` (PASS), `go build` (`bin/hscli` PASS), `codesign --force --sign "HSCLI Local Dev Signing" bin/hscli` (PASS).
   - `go test -race -count=1 ./...`: Uncached PASS across all packages (`cli`, `github`, `hearthstonejson`, `lmstudio`, `logwatcher`, `ladybug`, `sqlite`, `config`, `usecase`).

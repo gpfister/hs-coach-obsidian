@@ -17,8 +17,8 @@ Real-time repository status, branch tracking, active worktrees, and merge histor
 
 | Repository | Local Path | Active Branch | Tracking | HEAD Commit | Working Tree |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`hs-coach-cli`** | [`hs-coach-cli/`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli) | `main` | `origin/main` (synced) | `b5d8171` | Clean (`bin/hscli` rebuilt & signed at `b5d8171`) |
-| **`hs-coach-obsidian`** | [`hs-coach-obsidian/`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-obsidian) | `main` | `origin/main` (synced) | `e669d56` | Clean (PR pending for `docs/fix-lmstudio-embedding-error-and-binary`) |
+| **`hs-coach-cli`** | [`hs-coach-cli/`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli) | `main` | `origin/main` (synced) | `456c3df` | Clean |
+| **`hs-coach-obsidian`** | [`hs-coach-obsidian/`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-obsidian) | `main` | `origin/main` (synced) | `34869ae` | Clean (PR pending for `docs/768-vectors-purge-data`) |
 
 > [!NOTE]
 > Workspace root [`AGENTS.md`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/AGENTS.md) is maintained directly at `/Users/gpfister/Development/Projects/gpfister/hs-ai/AGENTS.md` (non-git root).
@@ -26,6 +26,16 @@ Real-time repository status, branch tracking, active worktrees, and merge histor
 ---
 
 ## Recent Merges & Changelogs
+
+### `hs-coach-cli` — PR #9 (`768-vectors-purge-data`)
+- **PR**: `https://github.com/gpfister/hs-coach-cli/pull/9` (`feature/768-vectors-purge-data` → `main`)
+- **Merge Commit**: `456c3df` (`Merge pull request #9 from gpfister/feature/768-vectors-purge-data`)
+- **Cleanup**: `.worktrees/768-vectors-purge-data` removed & pruned; `feature/768-vectors-purge-data` deleted locally and remotely.
+- **Summary**: Updated `domain.EmbeddingDimensions` from `384` to `768`, `domain.ErrInvalidEmbeddingDimension`, and LadyBugDB `Card.card_embedding` / `State.state_embedding` schemas to `FLOAT[768]` (without automatic `384 -> 768` migration); added `PurgeDataUseCase` and `hscli purge-data` (`--yes`/`-y`, `--force`, interactive `[y/N]` prompt, offline startup-check & DB-handle bypass via `isPurgeDataInvocation` in `cmd/hscli/main.go`) to idempotently delete `~/.hscli/games.db` (+ `-wal`, `-shm`) and `~/.hscli/graph.db/`; verified via `make all` (`lint`, `test`, `build`, `sign`) and uncached `go test -race -count=1 ./...`.
+- **Recent Commits (`hs-coach-cli` `main`)**:
+  - `456c3df` Merge pull request #9 from gpfister/feature/768-vectors-purge-data
+  - `36de523` feat: switch to 768-dim embeddings and add hscli purge-data command
+  - `b5d8171` Merge pull request #8 from gpfister/bugfix/fix-lmstudio-embedding-error-and-binary
 
 ### `hs-coach-cli` — PR #8 (`fix-lmstudio-embedding-error-and-binary`)
 - **PR**: `https://github.com/gpfister/hs-coach-cli/pull/8` (`bugfix/fix-lmstudio-embedding-error-and-binary` → `main`)
@@ -111,3 +121,4 @@ Real-time repository status, branch tracking, active worktrees, and merge histor
 - [[features/hscli-reliability-signing|Feature: Monitor Deduplication, Log Path Flag, Code Signing, Signature Verification & Test Isolation (`hscli-reliability-signing`)]]
 - [[features/toml-config|Feature: TOML Configuration Support, hscli config & make all (`toml-config`)]]
 - [[features/fix-lmstudio-embedding-error-and-binary|Bugfix: Fix LM Studio Embedding Model, Surface HTTP Error Bodies & Rebuild bin/hscli (`fix-lmstudio-embedding-error-and-binary`)]]
+- [[features/768-vectors-purge-data|Feature: 768-Dimensional Vector Embeddings & hscli purge-data (`768-vectors-purge-data`)]]
