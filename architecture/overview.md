@@ -21,7 +21,7 @@ flowchart LR
     CMD["cmd/hscli/main.go (Composition Root)"]
     INFRA["internal/infrastructure (buildinfo, config/paths, config/toml)"]
     ADAPTER["internal/adapter (cli/tui, sqlite, ladybug, lmstudio, hearthstonejson, github, logwatcher)"]
-    USECASE["internal/usecase (version, monitor, update_cards, self_update, otk, backfill)"]
+    USECASE["internal/usecase (version, monitor, update_cards, self_update, purge_data, otk, backfill)"]
     DOMAIN["internal/domain (entities, errors, ports)"]
 
     CMD --> INFRA
@@ -42,17 +42,17 @@ flowchart LR
 
 | Layer | Package | Responsibilities |
 | :--- | :--- | :--- |
-| **Domain** | `internal/domain/` | Core entities (`Format`, `Pack`, `Card`, `Deck`, `DeckAlias`, `GameRecord`, `RawReplay`, `GameTurn`, `OTKType`, `GraphGameInput`, `StateNode`, `SimilarAction`, `GameEvent`, `GameReplay`, `ReleaseInfo`, `VersionInfo`), sentinel errors (`ErrChecksumMismatch`, `ErrSignatureInvalid`, `ErrNoReleaseFound`, `ErrInvalidFormat`, `ErrCardDBStale`, `ErrEmbeddingUnavailable`, `ErrInvalidEmbeddingDimension`), and port interfaces (`ReplayRepository`, `CardRepository`, `GameStore`, `GraphStore`, `EmbeddingClient`, `CardSyncClient`, `LogWatcher`, `ReleaseClient`, `BinaryUpdater`, `SignatureVerifier`). |
-| **Use Case** | `internal/usecase/` | Business logic: `VersionUseCase`, `MonitorUseCase` (all-format recording, deterministic game ID deduplication, strict SQLite-then-LadyBugDB persistence, deferred backfill trigger), `UpdateCardsUseCase` (freshness check + SQLite/graph sync), `SelfUpdateUseCase` (SHA-256 + `SignatureVerifier` enforcement), `ClassifyOTK`, canonical deck hashing, and deferred backfill orchestration (`backfill.go`). |
-| **Adapter** | `internal/adapter/cli/` | Cobra root & subcommands (`help`, `version`, `config`, `monitor` with `--hearthstone-log-path`, `update cards`, `self-update`), persistent `--config`, `--openai-api-url`, and `--embedding-model` flags, `PersistentPreRunE` precedence resolution (`CLI flag > config.toml > built-in default`), scoped startup `/models` and patch compatibility checks, and reusable non-fullscreen Bubble Tea TUI primitives (`tui/monitor_model.go`, `tui/styles.go`). |
+| **Domain** | `internal/domain/` | Core entities (`Format`, `Pack`, `Card`, `Deck`, `DeckAlias`, `GameRecord`, `RawReplay`, `GameTurn`, `OTKType`, `GraphGameInput`, `StateNode`, `SimilarAction`, `GameEvent`, `GameReplay`, `ReleaseInfo`, `VersionInfo`, `EmbeddingDimensions = 768`), sentinel errors (`ErrChecksumMismatch`, `ErrSignatureInvalid`, `ErrNoReleaseFound`, `ErrInvalidFormat`, `ErrCardDBStale`, `ErrEmbeddingUnavailable`, `ErrInvalidEmbeddingDimension`), and port interfaces (`ReplayRepository`, `CardRepository`, `GameStore`, `GraphStore`, `EmbeddingClient`, `CardSyncClient`, `LogWatcher`, `ReleaseClient`, `BinaryUpdater`, `SignatureVerifier`). |
+| **Use Case** | `internal/usecase/` | Business logic: `VersionUseCase`, `MonitorUseCase` (all-format recording, deterministic game ID deduplication, strict SQLite-then-LadyBugDB persistence, deferred backfill trigger), `UpdateCardsUseCase` (freshness check + SQLite/graph sync), `SelfUpdateUseCase` (SHA-256 + `SignatureVerifier` enforcement), `PurgeDataUseCase` (idempotent removal of `games.db`, `-wal`, `-shm`, and `graph.db/`), `ClassifyOTK`, canonical deck hashing, and deferred backfill orchestration (`backfill.go`). |
+| **Adapter** | `internal/adapter/cli/` | Cobra root & subcommands (`help`, `version`, `config`, `monitor` with `--hearthstone-log-path`, `update cards`, `self-update`, `purge-data` with `--yes`/`-y`/`--force`), persistent `--config`, `--openai-api-url`, and `--embedding-model` flags, `PersistentPreRunE` precedence resolution (`CLI flag > config.toml > built-in default`), scoped startup `/models` and patch compatibility checks, and reusable non-fullscreen Bubble Tea TUI primitives (`tui/monitor_model.go`, `tui/styles.go`). |
 | **Adapter** | `internal/adapter/storage/sqlite/` | Pure-Go `modernc.org/sqlite` WAL-mode repository (`games.db`) for transactional, idempotent match, deck, turn, raw replay, and card catalog persistence. |
-| **Adapter** | `internal/adapter/storage/ladybug/` | Embedded **LadyBugDB** (`github.com/LadybugDB/go-ladybug v0.17.0`) adapter implementing `ReplayRepository`, `CardRepository`, and `GraphStore` (`graph.db`) with `driver_cgo.go` (`vector` extension, cosine indexes) and `driver_embedded.go` (`!ladybug_native` fallback) build isolation. |
-| **Adapter** | `internal/adapter/lmstudio/` | OpenAI-compatible HTTP embedding client (`http://localhost:1234/v1` default, `SetBaseURL`, `SetModel`, `text-embedding-embeddinggemma-300m` default, 384-dim `[]float32`, 2s `/models` `CheckModelAvailability`, bounded 512-byte `extractErrorDetail` HTTP error surfacing). |
+| **Adapter** | `internal/adapter/storage/ladybug/` | Embedded **LadyBugDB** (`github.com/LadybugDB/go-ladybug v0.17.0`) adapter implementing `ReplayRepository`, `CardRepository`, and `GraphStore` (`graph.db`) with `driver_cgo.go` (`vector` extension, `FLOAT[768]` cosine indexes) and `driver_embedded.go` (`!ladybug_native` fallback) build isolation. |
+| **Adapter** | `internal/adapter/lmstudio/` | OpenAI-compatible HTTP embedding client (`http://localhost:1234/v1` default, `SetBaseURL`, `SetModel`, `text-embedding-embeddinggemma-300m` default, 768-dim `[]float32`, 2s `/models` `CheckModelAvailability`, bounded 512-byte `extractErrorDetail` HTTP error surfacing). |
 | **Adapter** | `internal/adapter/hearthstonejson/` | HTTP client for `api.hearthstonejson.com` implementing `CardSyncClient` with explicit timeouts and context cancellation. |
 | **Adapter** | `internal/adapter/github/` | GitHub Releases API client, `checksums.txt` parser, SHA-256 verifier, OS-native `OSSignatureVerifier` (`codesign` / Authenticode), and OS-safe binary replacement (`ReleaseClient`, `BinaryUpdater`, `SignatureVerifier`). |
 | **Adapter** | `internal/adapter/logwatcher/` | Dynamic `Hearthstone_*/Power.log` session discovery, initial attach seek-to-EOF (`O(1)`), live restart switching, `GameState`-only filtering, all-format stateful `Power.log` parser (`LogWatcher`), and patch detection. |
 | **Infrastructure** | `internal/infrastructure/` | `-ldflags` build metadata (`buildinfo`), OS-specific path resolution (`config/paths.go`, `~/.hscli` / `%USERPROFILE%\.hscli`, `~/.config/hscli/config.toml` / `%USERPROFILE%\.config\hscli\config.toml`, `CompatibleHearthstonePatch`), and TOML config parsing & template generation (`config/toml.go`). |
-| **Entrypoint** | `cmd/hscli/main.go` | Composition root wiring infrastructure, adapters, use cases, and Cobra execution. |
+| **Entrypoint** | `cmd/hscli/main.go` | Composition root wiring infrastructure, adapters, use cases, and Cobra execution (bypassing SQLite/LadyBugDB opens when `isPurgeDataInvocation` matches `purge-data`). |
 
 ---
 
@@ -75,9 +75,9 @@ sequenceDiagram
         Watcher-->>UC: Raw GameEvent
         alt --local-db enabled & Game Complete
             UC->>SQL: Commit tx (decks, games, raw_replays, game_turns)
-            UC->>LMS: Request 384-dim embeddings
+            UC->>LMS: Request 768-dim embeddings
             alt LM Studio Reachable
-                LMS-->>UC: 384-dim float32 vectors
+                LMS-->>UC: 768-dim float32 vectors
                 UC->>LBG: GraphStore.IndexGame
                 UC->>SQL: Set games.graph_indexed_at
             else LM Studio Offline
@@ -103,3 +103,4 @@ sequenceDiagram
 - [[architecture/decisions/adr-015-os-native-code-signing-and-signature-verification|ADR-015: OS-Native Code Signing & Self-Update Signature Verification]]
 - [[architecture/decisions/adr-016-toml-configuration-and-precedence|ADR-016: TOML Configuration File, Precedence & hscli config]]
 - [[architecture/decisions/adr-017-lmstudio-default-model-300m-and-error-surfacing|ADR-017: LM Studio text-embedding-embeddinggemma-300m Default & Bounded HTTP Error-Body Surfacing]]
+- [[architecture/decisions/adr-018-768-dim-vectors-and-purge-data|ADR-018: 768-Dimensional Vector Embeddings Without Auto-Migration & hscli purge-data]]
