@@ -20,8 +20,8 @@ Dependencies point strictly **inward** toward `internal/domain`:
 flowchart LR
     CMD["cmd/hscli/main.go (Composition Root)"]
     INFRA["internal/infrastructure (buildinfo, config/paths)"]
-    ADAPTER["internal/adapter (cli/tui, ladybug, hearthstonejson, github, logwatcher)"]
-    USECASE["internal/usecase (version, monitor, update_cards, self_update)"]
+    ADAPTER["internal/adapter (cli/tui, sqlite, ladybug, lmstudio, hearthstonejson, github, logwatcher)"]
+    USECASE["internal/usecase (version, monitor, update_cards, self_update, otk, backfill)"]
     DOMAIN["internal/domain (entities, errors, ports)"]
 
     CMD --> INFRA
@@ -34,7 +34,7 @@ flowchart LR
 ```
 
 > [!IMPORTANT]
-> `internal/domain` and `internal/usecase` MUST NEVER import Cobra, Bubble Tea, HTTP transport packages, or LadyBugDB driver packages. All external I/O sits behind domain interfaces in `internal/domain/ports.go`. (Verified during QA review: zero prohibited imports in `domain` and `usecase`.)
+> `internal/domain` and `internal/usecase` MUST NEVER import Cobra, Bubble Tea, HTTP transport packages, SQLite drivers, or LadyBugDB driver packages. All external I/O sits behind domain interfaces in `internal/domain/ports.go`.
 
 ---
 
@@ -42,10 +42,12 @@ flowchart LR
 
 | Layer | Package | Responsibilities |
 | :--- | :--- | :--- |
-| **Domain** | `internal/domain/` | Core entities (`Format`, `Pack`, `Card`, `DeckState`, `GameEvent`, `GameReplay`, `ReleaseInfo`, `VersionInfo`), sentinel errors (`ErrChecksumMismatch`, `ErrNoReleaseFound`, `ErrInvalidFormat`, `ErrCardDBStale`), and port interfaces (`ReplayRepository`, `CardRepository`, `CardSyncClient`, `LogWatcher`, `ReleaseClient`, `BinaryUpdater`). |
-| **Use Case** | `internal/usecase/` | Business logic: `VersionUseCase`, `MonitorUseCase` (Standard + latest pack filtering, replay building, `--local-db` persistence), `UpdateCardsUseCase` (freshness check + sync), `SelfUpdateUseCase` (release check + SHA-256 verification). |
+| **Domain** | `internal/domain/` | Core entities (`Format`, `Pack`, `Card`, `DeckState`, `GameEvent`, `GameReplay`, `ReleaseInfo`, `VersionInfo`), sentinel errors (`ErrChecksumMismatch`, `ErrNoReleaseFound`, `ErrInvalidFormat`, `ErrCardDBStale`), and port interfaces (`ReplayRepository`, `CardRepository`, `GraphStore`, `EmbeddingClient`, `CardSyncClient`, `LogWatcher`, `ReleaseClient`, `BinaryUpdater`). |
+| **Use Case** | `internal/usecase/` | Business logic: `VersionUseCase`, `MonitorUseCase`, `UpdateCardsUseCase`, `SelfUpdateUseCase`, plus planned dual-engine `ClassifyOTK` and deferred backfill orchestration (see [[features/local-dual-engine-game-storage|Local Dual-Engine Game Storage]]). |
 | **Adapter** | `internal/adapter/cli/` | Cobra root & subcommands (`help`, `version`, `monitor`, `update cards`, `self-update`) and reusable non-fullscreen Bubble Tea TUI primitives (`tui/monitor_model.go`, `tui/styles.go`). |
-| **Adapter** | `internal/adapter/storage/ladybug/` | Embedded **LadyBugDB** (`github.com/LadybugDB/go-ladybug v0.17.0`) adapter implementing `ReplayRepository` and `CardRepository`, with `driver_cgo.go` and `driver_embedded.go` build isolation. |
+| **Adapter** | `internal/adapter/storage/sqlite/` | *(Planned)* Pure-Go `modernc.org/sqlite` WAL-mode repository (`games.db`) for transactional match, deck, turn, raw replay, and card catalog persistence. |
+| **Adapter** | `internal/adapter/storage/ladybug/` | Embedded **LadyBugDB** (`github.com/LadybugDB/go-ladybug v0.17.0`) adapter implementing `ReplayRepository`, `CardRepository`, and planned `GraphStore` (`graph.db`) with `driver_cgo.go` and `driver_embedded.go` build isolation. |
+| **Adapter** | `internal/adapter/lmstudio/` | *(Planned)* OpenAI-compatible HTTP embedding client (`http://localhost:1234/v1`, `mlx-community/embeddinggemma-2-bf16`, 384-dim `[]float32`). |
 | **Adapter** | `internal/adapter/hearthstonejson/` | HTTP client for `api.hearthstonejson.com` implementing `CardSyncClient` with explicit timeouts and context cancellation. |
 | **Adapter** | `internal/adapter/github/` | GitHub Releases API client, `checksums.txt` parser, SHA-256 verifier, and OS-safe binary replacement (`ReleaseClient`, `BinaryUpdater`). |
 | **Adapter** | `internal/adapter/logwatcher/` | Dynamic `Hearthstone_*/Power.log` session discovery, live restart switching, `GameState`-only filtering, and stateful `Power.log` parser (`LogWatcher`). |
@@ -89,3 +91,8 @@ sequenceDiagram
 - [[architecture/decisions/adr-004-non-fullscreen-bubble-tea|ADR-004: Non-Fullscreen Bubble Tea Terminal UI]]
 - [[architecture/decisions/adr-005-sha256-self-update-verification|ADR-005: SHA-256 Self-Update Verification]]
 - [[architecture/decisions/adr-006-hearthstone-session-powerlog-parsing|ADR-006: Dynamic Hearthstone Session Discovery & Stateful Power.log Parsing]]
+- [[architecture/decisions/adr-007-dual-engine-sqlite-ladybugdb-storage|ADR-007: Dual-Engine SQLite + LadyBugDB Local Storage]]
+- [[architecture/decisions/adr-008-hscli-data-directory-paths|ADR-008: Standardized ~/.hscli and %USERPROFILE%\.hscli Data Directory]]
+- [[architecture/decisions/adr-009-lm-studio-embeddings-and-deferred-backfill|ADR-009: LM Studio 384-Dim Vector Embeddings & Deferred Backfill]]
+- [[architecture/decisions/adr-010-all-format-game-recording|ADR-010: All-Format Hearthstone Game Recording]]
+- [[architecture/decisions/adr-011-hardcoded-patch-compatibility-warning|ADR-011: Hardcoded Patch Compatibility Warning]]
