@@ -17,12 +17,13 @@ Centralized technical documentation, architecture decision records (ADRs), featu
 
 ## Projects & Status
 - [[projects/hs-ai|HS AI Workspace (`hs-ai`)]] — Multi-repository topology, conventions, and MVP scope.
-- [[projects/hs-coach-cli|hs-coach-cli (`hscli`)]] — Go 1.27.5 Hearthstone Standard-format log & deck monitoring CLI.
+- [[projects/hs-coach-cli|hs-coach-cli (`hscli`)]] — Go 1.27.5 Hearthstone all-format log & deck monitoring CLI with dual-engine SQLite + LadyBugDB storage.
 - [[git-status|Workspace Git Status & Branch Topology]] — Repository branches, PR merges, and commit tracking.
 
 ## Features & Specifications
 - [[features/scaffold-hs-coach-cli|Scaffold HS AI & hs-coach-cli (`scaffold-hs-coach-cli`)]] — Merged (`hs-coach-cli` PR #1, commit `7a5dc55`).
 - [[features/hearthstone-session-powerlog-parser|Dynamic Hearthstone Session Discovery & Real Power.log Parsing (`hearthstone-session-powerlog-parser`)]] — Merged (`hs-coach-cli` PR #2, commit `9fd4f9e`).
+- [[features/local-dual-engine-game-storage|Local Dual-Engine Game Storage (`local-dual-engine-game-storage`)]] — Merged (`hs-coach-cli` PR #3, commit `1e8f491`).
 
 ## Architecture & Decision Records
 - [[architecture/overview|System & Clean Architecture Overview]] — Layer boundaries, dependency rules, and runtime flows.
@@ -32,6 +33,11 @@ Centralized technical documentation, architecture decision records (ADRs), featu
 - [[architecture/decisions/adr-004-non-fullscreen-bubble-tea|ADR-004: Non-Fullscreen Bubble Tea Terminal UI]]
 - [[architecture/decisions/adr-005-sha256-self-update-verification|ADR-005: SHA-256 Self-Update Verification]]
 - [[architecture/decisions/adr-006-hearthstone-session-powerlog-parsing|ADR-006: Dynamic Hearthstone Session Discovery & Stateful Power.log Parsing]]
+- [[architecture/decisions/adr-007-dual-engine-sqlite-ladybugdb-storage|ADR-007: Dual-Engine SQLite + LadyBugDB Local Storage]]
+- [[architecture/decisions/adr-008-hscli-data-directory-paths|ADR-008: Standardized ~/.hscli and %USERPROFILE%\.hscli Data Directory]]
+- [[architecture/decisions/adr-009-lm-studio-embeddings-and-deferred-backfill|ADR-009: LM Studio 384-Dim Vector Embeddings & Deferred Backfill]]
+- [[architecture/decisions/adr-010-all-format-game-recording|ADR-010: All-Format Hearthstone Game Recording]]
+- [[architecture/decisions/adr-011-hardcoded-patch-compatibility-warning|ADR-011: Hardcoded Patch Compatibility Warning]]
 
 ## Issue Investigations
 - [[investigations/index|Issue Investigations Index]] — Archived root-cause diagnoses and remediation assessments.
