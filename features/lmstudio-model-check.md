@@ -1,7 +1,7 @@
 ---
 title: "Feature: LM Studio Default Model Fix, --openai-api-url Flag & Startup Model Check"
 slug: lmstudio-model-check
-status: implemented
+status: merged
 date: 2027-01-01
 tags:
   - feature
@@ -15,8 +15,8 @@ tags:
 
 # Feature: LM Studio Default Model Fix, `--openai-api-url` Flag & Startup Model Check (`lmstudio-model-check`)
 
-- **Status**: **Implemented & Reviewed** (Commit `ec7957b4b2ca487eb35e1ca367e708941fd8adf9` on `hs-coach-cli` `feature/lmstudio-model-check`; QA **PASS**)
-- **Target Repository**: `hs-coach-cli` (`feature/lmstudio-model-check` branched from `main`)
+- **Status**: **Merged** (`hs-coach-cli` [PR #4](https://github.com/gpfister/hs-coach-cli/pull/4), merge commit `c503a35`, feature commit `ec7957b`; QA **PASS**)
+- **Target Repository**: `hs-coach-cli` (`feature/lmstudio-model-check` merged into `main` and cleaned up)
 - **Approved Specification**: [specification.md](file:///Users/gpfister/.gemini/antigravity/brain/f762dcd8-91d1-49d2-aaaa-75135eeebce4/specification.md)
 - **Approved Plan**: [plan.md](file:///Users/gpfister/.gemini/antigravity/brain/c5cb8987-4465-436c-a570-d69e394f5f32/plan.md)
 - **Review Report**: [review-lmstudio-model-check.md](file:///Users/gpfister/.gemini/antigravity/brain/28a635f8-6766-4e42-a1b1-02c106e1bbf6/review-lmstudio-model-check.md)
@@ -106,8 +106,7 @@ sequenceDiagram
 
 ## 5. Implemented Changes (`hs-coach-cli`)
 
-- **Worktree**: `/Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/.worktrees/lmstudio-model-check`
-- **Branch / Commit**: `feature/lmstudio-model-check` (`ec7957b4b2ca487eb35e1ca367e708941fd8adf9`, merge-base `1e8f49169b278d2cca3245af32149a06c5d7b88d`)
+- **PR / Merge**: `https://github.com/gpfister/hs-coach-cli/pull/4` (`feature/lmstudio-model-check` → `main`, merge commit `c503a35`, feature commit `ec7957b4b2ca487eb35e1ca367e708941fd8adf9`)
 
 ### Step 1: LM Studio Adapter (`internal/adapter/lmstudio/`)
 - [`internal/adapter/lmstudio/client.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/adapter/lmstudio/client.go):
