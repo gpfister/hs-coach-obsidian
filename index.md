@@ -8,7 +8,7 @@ tags:
 
 # HS AI (`hs-ai`) Knowledge Vault
 
-Centralized technical documentation, architecture decision records (ADRs), feature specifications, and workspace status for **HS AI (`hs-ai`)** and **`hs-coach-cli` (`hscli`)**.
+Centralized technical documentation, architecture decision records (ADRs), feature specifications, issue investigations, and workspace status for **HS AI (`hs-ai`)** and **`hs-coach-cli` (`hscli`)**.
 
 > [!NOTE]
 > This vault is maintained autonomously by `@coding-document` under **FSL-1.1-MIT** (Copyright © 2027 Greg PFISTER).
@@ -32,3 +32,7 @@ Centralized technical documentation, architecture decision records (ADRs), featu
 - [[architecture/decisions/adr-004-non-fullscreen-bubble-tea|ADR-004: Non-Fullscreen Bubble Tea Terminal UI]]
 - [[architecture/decisions/adr-005-sha256-self-update-verification|ADR-005: SHA-256 Self-Update Verification]]
 - [[architecture/decisions/adr-006-hearthstone-session-powerlog-parsing|ADR-006: Dynamic Hearthstone Session Discovery & Stateful Power.log Parsing]]
+
+## Issue Investigations
+- [[investigations/index|Issue Investigations Index]] — Archived root-cause diagnoses and remediation assessments.
+- [[investigations/hscli-monitor-game-start|hscli monitor Did Not Detect Game Start]] — Resolved (`hs-coach-cli` PR #2, commit `9fd4f9e`).
