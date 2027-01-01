@@ -25,6 +25,7 @@ Centralized technical documentation, architecture decision records (ADRs), featu
 - [[features/hearthstone-session-powerlog-parser|Dynamic Hearthstone Session Discovery & Real Power.log Parsing (`hearthstone-session-powerlog-parser`)]] — Merged (`hs-coach-cli` PR #2, commit `9fd4f9e`).
 - [[features/local-dual-engine-game-storage|Local Dual-Engine Game Storage (`local-dual-engine-game-storage`)]] — Merged (`hs-coach-cli` PR #3, commit `1e8f491`).
 - [[features/lmstudio-model-check|LM Studio Default Model Fix, --openai-api-url Flag & Startup Model Check (`lmstudio-model-check`)]] — Merged (`hs-coach-cli` PR #4, commit `c503a35`).
+- [[features/embedding-model-option|Configurable Embedding Model (`embedding-model-option`)]] — Merged (`hs-coach-cli` PR #5, commit `afcce95`).
 
 ## Architecture & Decision Records
 - [[architecture/overview|System & Clean Architecture Overview]] — Layer boundaries, dependency rules, and runtime flows.
@@ -40,6 +41,7 @@ Centralized technical documentation, architecture decision records (ADRs), featu
 - [[architecture/decisions/adr-010-all-format-game-recording|ADR-010: All-Format Hearthstone Game Recording]]
 - [[architecture/decisions/adr-011-hardcoded-patch-compatibility-warning|ADR-011: Hardcoded Patch Compatibility Warning]]
 - [[architecture/decisions/adr-012-lmstudio-openai-api-url-and-startup-check|ADR-012: LM Studio Default Model, --openai-api-url Flag & Startup Model Check]]
+- [[architecture/decisions/adr-013-configurable-embedding-model-option|ADR-013: Configurable Embedding Model & text-embedding-embeddinggemma-2 Default]]
 
 ## Issue Investigations
 - [[investigations/index|Issue Investigations Index]] — Archived root-cause diagnoses and remediation assessments.
