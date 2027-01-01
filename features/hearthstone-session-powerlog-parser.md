@@ -1,7 +1,7 @@
 ---
 title: "Feature: Dynamic Hearthstone Session Discovery & Real Power.log Parsing"
 slug: hearthstone-session-powerlog-parser
-status: verified
+status: merged
 tags:
   - feature
   - specification
@@ -13,8 +13,8 @@ tags:
 
 # Feature: Dynamic Hearthstone Session Discovery & Real `Power.log` Parsing (`hearthstone-session-powerlog-parser`)
 
-- **Status**: **QA Verified — Ready for Merge** (Pre-Merge Documentation Hook)
-- **Target Repository**: `hs-coach-cli` (`bugfix/hearthstone-session-powerlog-parser` in `hs-coach-cli/.worktrees/hearthstone-session-powerlog-parser`, commit `c2d3fd5`)
+- **Status**: **Merged** (`hs-coach-cli` PR #2: `https://github.com/gpfister/hs-coach-cli/pull/2`, commit `9fd4f9e`)
+- **Target Repository**: `hs-coach-cli` (`bugfix/hearthstone-session-powerlog-parser` → `main`, merged at `9fd4f9e`)
 - **Approved Specification**: [specification.md](file:///Users/gpfister/.gemini/antigravity-cli/brain/12bd537c-ade0-42d4-aef3-9ecc639df88c/specification.md)
 - **Approved Plan**: [plan.md](file:///Users/gpfister/.gemini/antigravity-cli/brain/a08bf57c-1a47-4c0b-85e0-778c57e68652/plan.md)
 - **Root-Cause Investigation**: [issue-assessment.md](file:///Users/gpfister/.gemini/antigravity-cli/brain/6e2d8ec8-952c-41d6-a68c-496ed40fdc5a/issue-assessment.md)
@@ -82,13 +82,13 @@ flowchart TD
 
 ---
 
-## 4. Implementation Summary (`hs-coach-cli` @ `c2d3fd5`)
+## 4. Implementation Summary (`hs-coach-cli` @ `9fd4f9e` / `c2d3fd5`)
 
 | File | Change Summary |
 | :--- | :--- |
-| [`internal/adapter/logwatcher/parser.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/.worktrees/hearthstone-session-powerlog-parser/internal/adapter/logwatcher/parser.go) | Extracted `parserState`, `isRealPowerLogLine`, `DebugPrintGame()` metadata tracking, real `Power.log` event mapping, and backwards-compatible `ParseLogLine` (317 insertions). |
-| [`internal/adapter/logwatcher/watcher.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/.worktrees/hearthstone-session-powerlog-parser/internal/adapter/logwatcher/watcher.go) | Implemented `resolveActiveLogFile`, dynamic `Hearthstone_*` discovery, live session switching, file truncation reset, and partial-line EOF handling (251 lines changed). |
-| [`internal/adapter/logwatcher/watcher_test.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/.worktrees/hearthstone-session-powerlog-parser/internal/adapter/logwatcher/watcher_test.go) | Added 9 unit tests covering synthetic & real `Power.log` scenarios (477 insertions). |
+| [`internal/adapter/logwatcher/parser.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/adapter/logwatcher/parser.go) | Extracted `parserState`, `isRealPowerLogLine`, `DebugPrintGame()` metadata tracking, real `Power.log` event mapping, and backwards-compatible `ParseLogLine` (317 insertions). |
+| [`internal/adapter/logwatcher/watcher.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/adapter/logwatcher/watcher.go) | Implemented `resolveActiveLogFile`, dynamic `Hearthstone_*` discovery, live session switching, file truncation reset, and partial-line EOF handling (251 lines changed). |
+| [`internal/adapter/logwatcher/watcher_test.go`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli/internal/adapter/logwatcher/watcher_test.go) | Added 9 unit tests covering synthetic & real `Power.log` scenarios (477 insertions). |
 
 ---
 

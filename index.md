@@ -21,8 +21,8 @@ Centralized technical documentation, architecture decision records (ADRs), featu
 - [[git-status|Workspace Git Status & Branch Topology]] — Repository branches, PR merges, and commit tracking.
 
 ## Features & Specifications
-- [[features/scaffold-hs-coach-cli|Scaffold HS AI & hs-coach-cli (`scaffold-hs-coach-cli`)]] — Approved specification, implementation plan, and acceptance criteria.
-- [[features/hearthstone-session-powerlog-parser|Dynamic Hearthstone Session Discovery & Real Power.log Parsing (`hearthstone-session-powerlog-parser`)]] — Implemented, QA verified, and ready for merge (`hs-coach-cli` commit `c2d3fd5`).
+- [[features/scaffold-hs-coach-cli|Scaffold HS AI & hs-coach-cli (`scaffold-hs-coach-cli`)]] — Merged (`hs-coach-cli` PR #1, commit `7a5dc55`).
+- [[features/hearthstone-session-powerlog-parser|Dynamic Hearthstone Session Discovery & Real Power.log Parsing (`hearthstone-session-powerlog-parser`)]] — Merged (`hs-coach-cli` PR #2, commit `9fd4f9e`).
 
 ## Architecture & Decision Records
 - [[architecture/overview|System & Clean Architecture Overview]] — Layer boundaries, dependency rules, and runtime flows.
