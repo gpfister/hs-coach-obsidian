@@ -27,6 +27,7 @@ Centralized technical documentation, architecture decision records (ADRs), featu
 - [[features/lmstudio-model-check|LM Studio Default Model Fix, --openai-api-url Flag & Startup Model Check (`lmstudio-model-check`)]] — Merged (`hs-coach-cli` PR #4, commit `c503a35`).
 - [[features/embedding-model-option|Configurable Embedding Model (`embedding-model-option`)]] — Merged (`hs-coach-cli` PR #5, commit `afcce95`).
 - [[features/hscli-reliability-signing|Monitor Deduplication, Log Path Flag, Code Signing, Signature Verification & Test Isolation (`hscli-reliability-signing`)]] — Merged (`hs-coach-cli` PR #6, commit `cc3b83d`).
+- [[features/toml-config|TOML Configuration Support, hscli config & make all (`toml-config`)]] — Planned / In Development (`hs-coach-cli` branch `feature/toml-config`).
 
 ## Architecture & Decision Records
 - [[architecture/overview|System & Clean Architecture Overview]] — Layer boundaries, dependency rules, and runtime flows.
@@ -45,6 +46,7 @@ Centralized technical documentation, architecture decision records (ADRs), featu
 - [[architecture/decisions/adr-013-configurable-embedding-model-option|ADR-013: Configurable Embedding Model & text-embedding-embeddinggemma-2 Default]]
 - [[architecture/decisions/adr-014-seek-to-eof-and-deterministic-game-deduplication|ADR-014: Seek-to-EOF Initial Attach & Deterministic Game Deduplication]]
 - [[architecture/decisions/adr-015-os-native-code-signing-and-signature-verification|ADR-015: OS-Native Code Signing & Self-Update Signature Verification]]
+- [[architecture/decisions/adr-016-toml-configuration-and-precedence|ADR-016: TOML Configuration File, Precedence & hscli config]]
 
 ## Issue Investigations
 - [[investigations/index|Issue Investigations Index]] — Archived root-cause diagnoses and remediation assessments.
