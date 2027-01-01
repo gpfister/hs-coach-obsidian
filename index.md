@@ -15,9 +15,10 @@ Centralized technical documentation, architecture decision records (ADRs), featu
 
 ---
 
-## Projects
+## Projects & Status
 - [[projects/hs-ai|HS AI Workspace (`hs-ai`)]] — Multi-repository topology, conventions, and MVP scope.
 - [[projects/hs-coach-cli|hs-coach-cli (`hscli`)]] — Go 1.27.5 Hearthstone Standard-format log & deck monitoring CLI.
+- [[git-status|Workspace Git Status & Branch Topology]] — Repository branches, PR merges, and commit tracking.
 
 ## Features & Specifications
 - [[features/scaffold-hs-coach-cli|Scaffold HS AI & hs-coach-cli (`scaffold-hs-coach-cli`)]] — Approved specification, implementation plan, and acceptance criteria.

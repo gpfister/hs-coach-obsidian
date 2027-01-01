@@ -1,7 +1,7 @@
 ---
 title: "Feature: Scaffold HS AI & hs-coach-cli"
 slug: scaffold-hs-coach-cli
-status: reviewed-ready-for-merge
+status: merged
 tags:
   - feature
   - specification
@@ -11,6 +11,7 @@ tags:
 
 # Feature: Scaffold HS AI & `hs-coach-cli` (`scaffold-hs-coach-cli`)
 
+- **Status**: **Merged** (`hs-coach-cli` PR #1: `https://github.com/gpfister/hs-coach-cli/pull/1`, commit `7a5dc55`)
 - **Approved Grooming**: [Project_Request_Grooming.md](file:///Users/gpfister/.gemini/antigravity-cli/brain/6e2d8ec8-952c-41d6-a68c-496ed40fdc5a/Project_Request_Grooming.md)
 - **Approved Specification**: [specification.md](file:///Users/gpfister/.gemini/antigravity-cli/brain/8bd73a96-696f-4eea-858e-56406a17c8b9/specification.md)
 - **Approved Plan**: [plan.md](file:///Users/gpfister/.gemini/antigravity-cli/brain/52495890-1f61-4d94-95b6-97ce5f66188a/plan.md)
@@ -37,13 +38,13 @@ tags:
 
 ---
 
-## 2. Implementation & QA Verification Status
+## 2. Implementation & Merge Status
 
-| Target | Branch / Worktree | Key Deliverables | Verification |
+| Target | Branch / Worktree | Key Deliverables | Status |
 | :--- | :--- | :--- | :--- |
-| **Workspace Root** (`hs-ai/`) | Non-git root | `AGENTS.md` | Verified |
-| **`hs-coach-cli/`** | `main` (`bea0808`) → `.worktrees/scaffold-hs-coach-cli` (`feature/scaffold-hs-coach-cli`, `7b10604`) | 40 files (`3,320 insertions(+)`): tooling, CI/CD, Clean Architecture packages, unit tests | `go test -v -race ./...` PASS; `golangci-lint run` 0 issues; `make build` & CLI smoke tests PASS |
-| **`hs-coach-obsidian/`** | `.worktrees/scaffold-hs-coach-cli` (`docs/scaffold-hs-coach-cli`) | Project docs, Clean Architecture overview, feature spec/plan, 5 ADRs, git-status tracking | Pre-merge tidy-up committed |
+| **Workspace Root** (`hs-ai/`) | Non-git root | [`AGENTS.md`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/AGENTS.md) | Completed |
+| **`hs-coach-cli/`** | `feature/scaffold-hs-coach-cli` → `main` (`7a5dc55`) | 40 files (`3,320 insertions(+)`): tooling, CI/CD, Clean Architecture packages, unit tests | **Merged** (`PR #1`; worktree & feature branch cleaned) |
+| **`hs-coach-obsidian/`** | `docs/scaffold-hs-coach-cli` → `main` | Project docs, Clean Architecture overview, feature spec/plan, 5 ADRs, `git-status.md` | PR release & cleanup in progress |
 
 ---
 
@@ -58,6 +59,7 @@ tags:
 ---
 
 ## 4. Related Notes
+- [[git-status|Workspace Git Status & Branch Topology]]
 - [[architecture/overview|System & Clean Architecture Overview]]
 - [[architecture/decisions/adr-001-clean-architecture|ADR-001: Clean Architecture]]
 - [[architecture/decisions/adr-003-embedded-ladybugdb|ADR-003: Embedded LadyBugDB]]
