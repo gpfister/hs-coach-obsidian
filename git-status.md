@@ -17,8 +17,8 @@ Real-time repository status, branch tracking, active worktrees, and merge histor
 
 | Repository | Local Path | Active Branch | Tracking | HEAD Commit | Working Tree |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`hs-coach-cli`** | [`hs-coach-cli/`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli) | `main` | `origin/main` (synced) | `1e8f491` | Clean |
-| **`hs-coach-obsidian`** | [`hs-coach-obsidian/`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-obsidian) | `main` | `origin/main` (synced) | `6a96fa6` | Clean (PR pending for `docs/local-dual-engine-game-storage`) |
+| **`hs-coach-cli`** | [`hs-coach-cli/`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli) | `main` | `origin/main` (synced) | `c503a35` | Clean |
+| **`hs-coach-obsidian`** | [`hs-coach-obsidian/`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-obsidian) | `main` | `origin/main` (synced) | `798f836` | Clean (PR pending for `docs/lmstudio-model-check`) |
 
 > [!NOTE]
 > Workspace root [`AGENTS.md`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/AGENTS.md) is maintained directly at `/Users/gpfister/Development/Projects/gpfister/hs-ai/AGENTS.md` (non-git root).
@@ -26,6 +26,16 @@ Real-time repository status, branch tracking, active worktrees, and merge histor
 ---
 
 ## Recent Merges & Changelogs
+
+### `hs-coach-cli` — PR #4 (`lmstudio-model-check`)
+- **PR**: `https://github.com/gpfister/hs-coach-cli/pull/4` (`feature/lmstudio-model-check` → `main`)
+- **Merge Commit**: `c503a35` (`Merge pull request #4 from gpfister/feature/lmstudio-model-check`)
+- **Cleanup**: `.worktrees/lmstudio-model-check` removed & pruned; `feature/lmstudio-model-check` deleted locally and remotely.
+- **Summary**: Fixed `lmstudio.DefaultModel` to `"embeddinggemma-2"`, added global `--openai-api-url` CLI flag (default `http://localhost:1234/v1`) propagated via `PersistentPreRun` to `lmstudio.Client.SetBaseURL`, and added non-blocking 2s startup `/models` availability verification for `hscli monitor` and `hscli update cards` while keeping `version`, `self-update`, and `--help` offline-friendly.
+- **Recent Commits (`hs-coach-cli` `main`)**:
+  - `c503a35` Merge pull request #4 from gpfister/feature/lmstudio-model-check
+  - `ec7957b` feat(lmstudio): fix default model, add --openai-api-url flag and startup model check
+  - `1e8f491` Merge pull request #3 from gpfister/feature/local-dual-engine-game-storage
 
 ### `hs-coach-cli` — PR #3 (`local-dual-engine-game-storage`)
 - **PR**: `https://github.com/gpfister/hs-coach-cli/pull/3` (`feature/local-dual-engine-game-storage` → `main`)
@@ -56,3 +66,4 @@ Real-time repository status, branch tracking, active worktrees, and merge histor
 - [[features/scaffold-hs-coach-cli|Feature: Scaffold HS AI & hs-coach-cli]]
 - [[features/hearthstone-session-powerlog-parser|Feature: Dynamic Hearthstone Session Discovery & Real Power.log Parsing]]
 - [[features/local-dual-engine-game-storage|Feature: Local Dual-Engine Game Storage]]
+- [[features/lmstudio-model-check|Feature: LM Studio Default Model Fix, --openai-api-url Flag & Startup Model Check]]
