@@ -1,7 +1,7 @@
 ---
 title: "Feature: 768-Dimensional Vector Embeddings & hscli purge-data"
 slug: 768-vectors-purge-data
-status: planned
+status: verified
 date: 2027-01-01
 tags:
   - feature
@@ -15,10 +15,11 @@ tags:
 
 # Feature: 768-Dimensional Vector Embeddings & `hscli purge-data` (`768-vectors-purge-data`)
 
-- **Status**: **Planned** (`hs-coach-cli` `feature/768-vectors-purge-data`, worktree `hs-coach-cli/.worktrees/768-vectors-purge-data`)
+- **Status**: **Verified / Ready to Merge** (`hs-coach-cli` `feature/768-vectors-purge-data`, commit `36de523`, worktree `hs-coach-cli/.worktrees/768-vectors-purge-data`)
 - **Target Repository**: `hs-coach-cli`
 - **Approved Specification**: [specification.md](file:///Users/gpfister/.gemini/antigravity/brain/1b0e445b-1011-48a9-98b6-963f551d83e7/specification.md)
 - **Approved Plan**: [plan.md](file:///Users/gpfister/.gemini/antigravity/brain/1b0e445b-1011-48a9-98b6-963f551d83e7/plan.md)
+- **Review Report**: [review-768-vectors-purge-data.md](file:///Users/gpfister/.gemini/antigravity/brain/1b0e445b-1011-48a9-98b6-963f551d83e7/review-768-vectors-purge-data.md)
 - **Related ADRs**:
   - [[architecture/decisions/adr-018-768-dim-vectors-and-purge-data|ADR-018: 768-Dimensional Vector Embeddings Without Auto-Migration & hscli purge-data]]
   - [[architecture/decisions/adr-009-lm-studio-embeddings-and-deferred-backfill|ADR-009: LM Studio 384-Dim Vector Embeddings & Deferred Backfill]] *(amended)*
@@ -117,3 +118,14 @@ flowchart TD
 6. `hscli purge-data --yes` (and `-y` / `--force`) deletes `games.db`, `games.db-wal`, `games.db-shm`, and `graph.db` offline without LM Studio, GitHub, or HearthstoneJSON connections, exiting `0`.
 7. Running `hscli purge-data --yes` when database files do not exist exits `0` without error.
 8. `make all` (`lint`, `test`, `build`, `sign`) in `hs-coach-cli` exits `0` and produces signed `bin/hscli`.
+
+---
+
+## 7. Implementation & Verification Summary
+
+- **Commit**: `36de523` on `feature/768-vectors-purge-data` (`11 files changed, 493 insertions(+), 14 deletions(-)`), matching `plan.md` with zero unplanned changes.
+- **Verification**:
+  - `make all`: `golangci-lint run` (0 issues), `go test -v -race ./...` (PASS), `go build` (`bin/hscli` PASS), `codesign --force --sign "HSCLI Local Dev Signing" bin/hscli` (PASS).
+  - `go test -race -count=1 ./...`: Uncached PASS across all packages (`cli`, `github`, `hearthstonejson`, `lmstudio`, `logwatcher`, `ladybug`, `sqlite`, `config`, `usecase`).
+  - `./bin/hscli purge-data --help`: Verified expected usage and `--force`, `-y`/`--yes` flags.
+- **Clean Architecture & Licensing**: Verified `internal/domain` has zero `internal/` imports, `internal/usecase` imports only `internal/domain`, and all 11 modified/new `.go` files begin with `// Copyright (c) Greg PFISTER. FSL-1.1-MIT.`.
