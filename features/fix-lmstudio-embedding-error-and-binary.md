@@ -1,7 +1,7 @@
 ---
 title: "Bugfix: Fix LM Studio Embedding Model, Surface HTTP Error Bodies & Rebuild bin/hscli"
 slug: fix-lmstudio-embedding-error-and-binary
-status: verified
+status: merged
 date: 2027-01-01
 tags:
   - feature
@@ -16,7 +16,7 @@ tags:
 
 # Bugfix: Fix LM Studio Embedding Model, Surface HTTP Error Bodies & Rebuild `bin/hscli` (`fix-lmstudio-embedding-error-and-binary`)
 
-- **Status**: **Verified / Ready to Merge** (`hs-coach-cli` branch `bugfix/fix-lmstudio-embedding-error-and-binary`, verified commit `d61526d`)
+- **Status**: **Merged to `main`** (`hs-coach-cli` [PR #8](https://github.com/gpfister/hs-coach-cli/pull/8), merge commit `b5d8171`, verified commit `d61526d`; `bin/hscli` rebuilt & signed on `main` at `b5d8171`)
 - **Target Repository**: `hs-coach-cli`
 - **Approved Specification**: [specification.md](file:///Users/gpfister/.gemini/antigravity/brain/db792cab-3a5b-4485-b6fc-7bea495ca9ec/specification.md)
 - **Approved Plan**: [plan.md](file:///Users/gpfister/.gemini/antigravity/brain/db792cab-3a5b-4485-b6fc-7bea495ca9ec/plan.md)
@@ -112,7 +112,7 @@ flowchart TD
 4. **Step 4 — Verification & Binary Rebuild**: Run `golangci-lint run`, `go test -v -race ./...`, `make all`, `./bin/hscli version`, and verify absence of `live-%d-%d` in `bin/hscli`.
 
 > [!NOTE]
-> Because `/bin/` is in `.gitignore`, `bin/hscli` is an untracked local build artifact. After merging `bugfix/fix-lmstudio-embedding-error-and-binary` to `main`, `make all` (or `make build sign`) should also be run in the primary `hs-coach-cli/` checkout.
+> Because `/bin/` is in `.gitignore`, `bin/hscli` is an untracked local build artifact. After merging `bugfix/fix-lmstudio-embedding-error-and-binary` to `main`, `make all` (or `make build sign`) was run in the primary `hs-coach-cli/` checkout (`hscli version b5d8171`).
 
 ---
 
@@ -128,10 +128,11 @@ flowchart TD
 ## 6. Verification & Review Summary
 
 - **Verified Commit**: `d61526d` (`fix(lmstudio): update default embedding model and surface HTTP error details`)
+- **Merged Commit (`main`)**: `b5d8171` (`Merge pull request #8 from gpfister/bugfix/fix-lmstudio-embedding-error-and-binary`)
 - **Files Modified**: `internal/adapter/lmstudio/client.go`, `internal/adapter/lmstudio/client_test.go`
 - **Checks Passed**:
   - `golangci-lint run`: `0 issues.`
   - `go test -v -race ./...`: All packages passed
   - `go test -v -count=1 -race ./internal/adapter/lmstudio/...`: All 9 top-level tests (and all subtests) passed
-  - `./bin/hscli version`: `hscli version d61526d` (`commit: d61526d`)
+  - `./bin/hscli version`: `hscli version d61526d` (and `hscli version b5d8171` after merge on `main`)
   - `codesign -v ./bin/hscli`: Valid; `strings ./bin/hscli` contains no `live-%d-%d`

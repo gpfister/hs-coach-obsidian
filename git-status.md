@@ -17,8 +17,8 @@ Real-time repository status, branch tracking, active worktrees, and merge histor
 
 | Repository | Local Path | Active Branch | Tracking | HEAD Commit | Working Tree |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`hs-coach-cli`** | [`hs-coach-cli/`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli) | `main` | `origin/main` (synced) | `5609948` | Clean |
-| **`hs-coach-obsidian`** | [`hs-coach-obsidian/`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-obsidian) | `main` | `origin/main` (synced) | `800e22c` | Clean (PR pending for `docs/toml-config`) |
+| **`hs-coach-cli`** | [`hs-coach-cli/`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli) | `main` | `origin/main` (synced) | `b5d8171` | Clean (`bin/hscli` rebuilt & signed at `b5d8171`) |
+| **`hs-coach-obsidian`** | [`hs-coach-obsidian/`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-obsidian) | `main` | `origin/main` (synced) | `e669d56` | Clean (PR pending for `docs/fix-lmstudio-embedding-error-and-binary`) |
 
 > [!NOTE]
 > Workspace root [`AGENTS.md`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/AGENTS.md) is maintained directly at `/Users/gpfister/Development/Projects/gpfister/hs-ai/AGENTS.md` (non-git root).
@@ -26,6 +26,16 @@ Real-time repository status, branch tracking, active worktrees, and merge histor
 ---
 
 ## Recent Merges & Changelogs
+
+### `hs-coach-cli` — PR #8 (`fix-lmstudio-embedding-error-and-binary`)
+- **PR**: `https://github.com/gpfister/hs-coach-cli/pull/8` (`bugfix/fix-lmstudio-embedding-error-and-binary` → `main`)
+- **Merge Commit**: `b5d8171` (`Merge pull request #8 from gpfister/bugfix/fix-lmstudio-embedding-error-and-binary`)
+- **Cleanup**: `.worktrees/fix-lmstudio-embedding-error-and-binary` removed & pruned; `bugfix/fix-lmstudio-embedding-error-and-binary` deleted locally and remotely; `bin/hscli` rebuilt and signed on `main` (`hscli version b5d8171`).
+- **Summary**: Updated `lmstudio.DefaultModel` to `"text-embedding-embeddinggemma-300m"`, added bounded `extractErrorDetail(r io.Reader)` (`maxErrorBodyBytes = 512`) in `lmstudio.Client` to surface LM Studio string (`{"error": "..."}`), OpenAI object (`{"error": {"message": "..."}}`), and raw text HTTP error details on non-200 responses while preserving `domain.ErrEmbeddingUnavailable`, added unit tests for error-body extraction and the updated default model, and rebuilt/signed `bin/hscli`.
+- **Recent Commits (`hs-coach-cli` `main`)**:
+  - `b5d8171` Merge pull request #8 from gpfister/bugfix/fix-lmstudio-embedding-error-and-binary
+  - `d61526d` fix(lmstudio): update default embedding model and surface HTTP error details
+  - `5609948` Merge pull request #7 from gpfister/feature/toml-config
 
 ### `hs-coach-cli` — PR #7 (`toml-config`)
 - **PR**: `https://github.com/gpfister/hs-coach-cli/pull/7` (`feature/toml-config` → `main`)
@@ -100,3 +110,4 @@ Real-time repository status, branch tracking, active worktrees, and merge histor
 - [[features/embedding-model-option|Feature: Configurable Embedding Model (`embedding-model-option`)]]
 - [[features/hscli-reliability-signing|Feature: Monitor Deduplication, Log Path Flag, Code Signing, Signature Verification & Test Isolation (`hscli-reliability-signing`)]]
 - [[features/toml-config|Feature: TOML Configuration Support, hscli config & make all (`toml-config`)]]
+- [[features/fix-lmstudio-embedding-error-and-binary|Bugfix: Fix LM Studio Embedding Model, Surface HTTP Error Bodies & Rebuild bin/hscli (`fix-lmstudio-embedding-error-and-binary`)]]
