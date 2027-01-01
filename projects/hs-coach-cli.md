@@ -12,6 +12,7 @@ tags:
 - **Repository**: `github.com/gpfister/hs-coach-cli` (public, default branch `main`)
 - **Local Path**: [`hs-coach-cli/`](file:///Users/gpfister/Development/Projects/gpfister/hs-ai/hs-coach-cli)
 - **Go Module**: `github.com/gpfister/hs-coach-cli` (`go 1.27.5`)
+- **Embedded Storage**: `github.com/LadybugDB/go-ladybug v0.17.0`
 - **License**: **FSL-1.1-MIT** (Copyright © 2027 Greg PFISTER)
 
 ---
@@ -31,6 +32,21 @@ tags:
 | `hscli monitor` | `--local-db`, `--verbose` | Watches Hearthstone logs & deck state in real time; filters Standard format & latest pack; persists replays to embedded LadyBugDB when `--local-db` is set; renders live events in non-fullscreen Bubble Tea (`Ctrl+C` / `q` to exit). |
 | `hscli update cards` | — | Synchronizes card metadata from `api.hearthstonejson.com` into local LadyBugDB; paired with automatic startup freshness check. |
 | `hscli self-update` | — | Queries GitHub Releases (`github.com/gpfister/hs-coach-cli`), verifies SHA-256 checksum against `checksums.txt`, and safely replaces the binary (including `.old` backup rename on Windows). |
+
+---
+
+## Verified Package Layout
+
+- `cmd/hscli/main.go`: Composition root wiring infrastructure, adapters, use cases, and Cobra CLI execution.
+- `internal/domain/`: `errors.go`, `game.go`, `ports.go`, `release.go`.
+- `internal/usecase/`: `version.go`, `monitor.go`, `update_cards.go`, `self_update.go` (plus unit tests `*_test.go`).
+- `internal/adapter/`:
+  - `cli/`: `root.go`, `version.go`, `monitor.go`, `update.go`, `self_update.go`, and `tui/` (`monitor_model.go`, `styles.go`).
+  - `storage/ladybug/`: `repository.go`, `driver_cgo.go`, `driver_embedded.go`, `repository_test.go`.
+  - `hearthstonejson/`: `client.go`, `client_test.go`.
+  - `github/`: `release_client.go`, `self_updater.go`, `release_client_test.go`.
+  - `logwatcher/`: `watcher.go`, `watcher_test.go`.
+- `internal/infrastructure/`: `buildinfo/info.go`, `config/paths.go`.
 
 ---
 

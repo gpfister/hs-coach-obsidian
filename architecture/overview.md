@@ -34,7 +34,7 @@ flowchart LR
 ```
 
 > [!IMPORTANT]
-> `internal/domain` and `internal/usecase` MUST NEVER import Cobra, Bubble Tea, HTTP transport packages, or LadyBugDB driver packages. All external I/O sits behind domain interfaces in `internal/domain/ports.go`.
+> `internal/domain` and `internal/usecase` MUST NEVER import Cobra, Bubble Tea, HTTP transport packages, or LadyBugDB driver packages. All external I/O sits behind domain interfaces in `internal/domain/ports.go`. (Verified during QA review: zero prohibited imports in `domain` and `usecase`.)
 
 ---
 
@@ -45,7 +45,7 @@ flowchart LR
 | **Domain** | `internal/domain/` | Core entities (`Format`, `Pack`, `Card`, `DeckState`, `GameEvent`, `GameReplay`, `ReleaseInfo`, `VersionInfo`), sentinel errors (`ErrChecksumMismatch`, `ErrNoReleaseFound`, `ErrInvalidFormat`, `ErrCardDBStale`), and port interfaces (`ReplayRepository`, `CardRepository`, `CardSyncClient`, `LogWatcher`, `ReleaseClient`, `BinaryUpdater`). |
 | **Use Case** | `internal/usecase/` | Business logic: `VersionUseCase`, `MonitorUseCase` (Standard + latest pack filtering, replay building, `--local-db` persistence), `UpdateCardsUseCase` (freshness check + sync), `SelfUpdateUseCase` (release check + SHA-256 verification). |
 | **Adapter** | `internal/adapter/cli/` | Cobra root & subcommands (`help`, `version`, `monitor`, `update cards`, `self-update`) and reusable non-fullscreen Bubble Tea TUI primitives (`tui/monitor_model.go`, `tui/styles.go`). |
-| **Adapter** | `internal/adapter/storage/ladybug/` | Embedded **LadyBugDB** adapter implementing `ReplayRepository` and `CardRepository`. |
+| **Adapter** | `internal/adapter/storage/ladybug/` | Embedded **LadyBugDB** (`github.com/LadybugDB/go-ladybug v0.17.0`) adapter implementing `ReplayRepository` and `CardRepository`, with `driver_cgo.go` and `driver_embedded.go` build isolation. |
 | **Adapter** | `internal/adapter/hearthstonejson/` | HTTP client for `api.hearthstonejson.com` implementing `CardSyncClient` with explicit timeouts and context cancellation. |
 | **Adapter** | `internal/adapter/github/` | GitHub Releases API client, `checksums.txt` parser, SHA-256 verifier, and OS-safe binary replacement (`ReleaseClient`, `BinaryUpdater`). |
 | **Adapter** | `internal/adapter/logwatcher/` | Hearthstone log watcher & parser for macOS and Windows log paths (`LogWatcher`). |

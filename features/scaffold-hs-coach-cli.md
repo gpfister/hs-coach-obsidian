@@ -1,7 +1,7 @@
 ---
 title: "Feature: Scaffold HS AI & hs-coach-cli"
 slug: scaffold-hs-coach-cli
-status: planned
+status: reviewed-ready-for-merge
 tags:
   - feature
   - specification
@@ -14,6 +14,7 @@ tags:
 - **Approved Grooming**: [Project_Request_Grooming.md](file:///Users/gpfister/.gemini/antigravity-cli/brain/6e2d8ec8-952c-41d6-a68c-496ed40fdc5a/Project_Request_Grooming.md)
 - **Approved Specification**: [specification.md](file:///Users/gpfister/.gemini/antigravity-cli/brain/8bd73a96-696f-4eea-858e-56406a17c8b9/specification.md)
 - **Approved Plan**: [plan.md](file:///Users/gpfister/.gemini/antigravity-cli/brain/52495890-1f61-4d94-95b6-97ce5f66188a/plan.md)
+- **QA Review Report**: [review-scaffold-hs-coach-cli.md](file:///Users/gpfister/.gemini/antigravity-cli/brain/f0ae4ead-47e8-4f74-93f3-e5bd5232d7cd/review-scaffold-hs-coach-cli.md)
 
 ---
 
@@ -24,7 +25,7 @@ tags:
 2. **FR-2 — Git & GitHub Initialization (`hs-coach-cli`)**:
    - Initialize `hs-coach-cli` on `main`, create public GitHub repo `github.com/gpfister/hs-coach-cli`, and implement inside `.worktrees/scaffold-hs-coach-cli` on `feature/scaffold-hs-coach-cli`.
 3. **FR-3 — Project Scaffolding & Tooling**:
-   - `go.mod` (`github.com/gpfister/hs-coach-cli`, `go 1.27.5`), Clean Architecture packages (`cmd/hscli`, `internal/domain`, `internal/usecase`, `internal/adapter`, `internal/infrastructure`), `LICENSE` (FSL-1.1-MIT), `.gitignore`, `README.md`, `Makefile`, `.golangci.yml`, `.github/workflows/ci.yml`, and `.github/workflows/release.yml`.
+   - `go.mod` (`github.com/gpfister/hs-coach-cli`, `go 1.27.5`, `github.com/LadybugDB/go-ladybug v0.17.0`), Clean Architecture packages (`cmd/hscli`, `internal/domain`, `internal/usecase`, `internal/adapter`, `internal/infrastructure`), `LICENSE` (FSL-1.1-MIT), `.gitignore`, `README.md`, `Makefile`, `.golangci.yml`, `.github/workflows/ci.yml`, and `.github/workflows/release.yml`.
 4. **FR-4 — `hscli` Cobra + Non-Fullscreen Bubble Tea CLI**:
    - `hscli help`
    - `hscli version` (version, commit SHA, runtime binary SHA-256, copyright notice)
@@ -32,23 +33,23 @@ tags:
    - `hscli update cards` (`api.hearthstonejson.com` sync + startup freshness check)
    - `hscli self-update` (GitHub Releases check + SHA-256 verification against `checksums.txt`)
 5. **FR-5 — Verification & Quality Gates**:
-   - `go test ./...`, `golangci-lint run`, `make build`, `make test`, `make lint`, `make clean` all pass cleanly.
+   - `go test -v -race ./...`, `golangci-lint run`, `make build`, `make test`, `make lint`, `make clean` all pass cleanly.
 
 ---
 
-## 2. Implementation Plan Overview
+## 2. Implementation & QA Verification Status
 
-| Target | Branch / Worktree | Key Deliverables |
-| :--- | :--- | :--- |
-| **Workspace Root** (`hs-ai/`) | Non-git root | `AGENTS.md` |
-| **`hs-coach-cli/`** | `main` bootstrap → `.worktrees/scaffold-hs-coach-cli` (`feature/scaffold-hs-coach-cli`) | `LICENSE`, `.gitignore`, `go.mod`, `Makefile`, `.golangci.yml`, `README.md`, `.github/workflows/{ci,release}.yml`, Clean Architecture packages, unit tests |
-| **`hs-coach-obsidian/`** | `.worktrees/scaffold-hs-coach-cli` (`docs/scaffold-hs-coach-cli`) | Project docs, Clean Architecture overview, feature spec/plan, 5 ADRs, git-status tracking |
+| Target | Branch / Worktree | Key Deliverables | Verification |
+| :--- | :--- | :--- | :--- |
+| **Workspace Root** (`hs-ai/`) | Non-git root | `AGENTS.md` | Verified |
+| **`hs-coach-cli/`** | `main` (`bea0808`) → `.worktrees/scaffold-hs-coach-cli` (`feature/scaffold-hs-coach-cli`, `7b10604`) | 40 files (`3,320 insertions(+)`): tooling, CI/CD, Clean Architecture packages, unit tests | `go test -v -race ./...` PASS; `golangci-lint run` 0 issues; `make build` & CLI smoke tests PASS |
+| **`hs-coach-obsidian/`** | `.worktrees/scaffold-hs-coach-cli` (`docs/scaffold-hs-coach-cli`) | Project docs, Clean Architecture overview, feature spec/plan, 5 ADRs, git-status tracking | Pre-merge tidy-up committed |
 
 ---
 
 ## 3. Key Edge Cases & Mitigations
 
-- **LadyBugDB CGO / Cross-Compile Constraints**: Encapsulate LadyBugDB behind `ReplayRepository` and `CardRepository` domain ports so unit tests use mock/in-memory implementations alongside adapter tests.
+- **LadyBugDB CGO / Cross-Compile Constraints**: Encapsulate LadyBugDB (`github.com/LadybugDB/go-ladybug v0.17.0`) behind `ReplayRepository` and `CardRepository` domain ports with `driver_cgo.go` and `driver_embedded.go` build isolation so unit tests and cross-platform builds remain verifiable.
 - **Missing Hearthstone Logs**: Detect OS-specific log paths (`darwin`/`windows`), support path overrides, and display a non-fatal waiting state in Bubble Tea.
 - **Non-Standard / Older Pack Events**: Explicitly filter out Wild, Casual, and non-latest-pack events before persistence and display.
 - **Offline Card DB**: Startup freshness check logs a non-blocking warning if local DB exists; `hscli update cards` returns contextual HTTP/timeout errors.
