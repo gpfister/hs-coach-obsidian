@@ -1,0 +1,32 @@
+---
+title: HS AI Knowledge Vault
+tags:
+  - index
+  - moc
+  - hs-ai
+---
+
+# HS AI (`hs-ai`) Knowledge Vault
+
+Centralized technical documentation, architecture decision records (ADRs), feature specifications, and workspace status for **HS AI (`hs-ai`)** and **`hs-coach-cli` (`hscli`)**.
+
+> [!NOTE]
+> This vault is maintained autonomously by `@coding-document` under **FSL-1.1-MIT** (Copyright © 2027 Greg PFISTER).
+
+---
+
+## Projects & Status
+- [[projects/hs-ai|HS AI Workspace (`hs-ai`)]] — Multi-repository topology, conventions, and MVP scope.
+- [[projects/hs-coach-cli|hs-coach-cli (`hscli`)]] — Go 1.27.5 Hearthstone Standard-format log & deck monitoring CLI.
+- [[git-status|Workspace Git Status & Branch Topology]] — Repository branches, PR merges, and commit tracking.
+
+## Features & Specifications
+- [[features/scaffold-hs-coach-cli|Scaffold HS AI & hs-coach-cli (`scaffold-hs-coach-cli`)]] — Approved specification, implementation plan, and acceptance criteria.
+
+## Architecture & Decision Records
+- [[architecture/overview|System & Clean Architecture Overview]] — Layer boundaries, dependency rules, and runtime flows.
+- [[architecture/decisions/adr-001-clean-architecture|ADR-001: Clean Architecture Layering]]
+- [[architecture/decisions/adr-002-fsl-1.1-mit-licensing|ADR-002: FSL-1.1-MIT Licensing & Copyright Headers]]
+- [[architecture/decisions/adr-003-embedded-ladybugdb|ADR-003: Embedded LadyBugDB Storage]]
+- [[architecture/decisions/adr-004-non-fullscreen-bubble-tea|ADR-004: Non-Fullscreen Bubble Tea Terminal UI]]
+- [[architecture/decisions/adr-005-sha256-self-update-verification|ADR-005: SHA-256 Self-Update Verification]]
